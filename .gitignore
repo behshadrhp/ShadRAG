@@ -1,0 +1,25 @@
+# PyCache
+*.pyc
+
+# database
+*.sqlite3
+
+# venv
+*Pipfile
+*Pipfile.lock
+
+# IDE
+*.vscode
+*.idea
+
+# uploads media
+media/*
+!media/default/
+
+# static files
+staticfiles/*
+
+# logs
+tmp
+logs
+*.log
