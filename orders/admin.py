@@ -4,9 +4,7 @@ from django.utils.html import format_html
 from orders.models import Product, Order, RefoundRequest
 
 
-# Product Admin
-# ============================================================
-
+@admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
 
     list_display = (
@@ -70,10 +68,17 @@ class ProductAdmin(admin.ModelAdmin):
     def stock_status(self, obj):
         return obj.in_stock
 
+    def has_add_permission(self, request):
+        return request.user.is_superuser
 
-# Order Admin
-# ============================================================
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
 
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+@admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
 
     list_display = (
@@ -173,10 +178,17 @@ class OrderAdmin(admin.ModelAdmin):
             obj.get_status_display(),
         )
 
+    def has_add_permission(self, request):
+        return request.user.is_superuser
 
-# Refund Request Admin
-# ============================================================
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
 
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
+
+
+@admin.register(RefoundRequest)
 class RefoundRequestAdmin(admin.ModelAdmin):
 
     list_display = (
@@ -203,7 +215,6 @@ class RefoundRequestAdmin(admin.ModelAdmin):
 
     readonly_fields = (
         "user",
-        "order",
         "created_at",
         "updated_at",
     )
@@ -259,10 +270,11 @@ class RefoundRequestAdmin(admin.ModelAdmin):
             obj.get_status_display(),
         )
 
+    def has_add_permission(self, request):
+        return request.user.is_superuser
 
-# Register Models
-# ============================================================
+    def has_change_permission(self, request, obj=None):
+        return request.user.is_superuser
 
-admin.site.register(Product, ProductAdmin)
-admin.site.register(Order, OrderAdmin)
-admin.site.register(RefoundRequest, RefoundRequestAdmin)
+    def has_delete_permission(self, request, obj=None):
+        return request.user.is_superuser
