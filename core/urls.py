@@ -27,4 +27,5 @@ urlpatterns = [
 
     # INTERNAL APP
     path("orders/", include("orders.urls")),
+    path("support/", include("support.urls")),
 ]

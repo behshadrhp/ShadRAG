@@ -40,6 +40,7 @@ INSTALLED_APPS = [
 
     # INTERNAL APP
     'orders',
+    'support',
 ]
 
 MIDDLEWARE = [
