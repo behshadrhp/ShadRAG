@@ -1608,5 +1608,655 @@
       "created_at": "2026-10-01T12:00:00+00:00",
       "updated_at": "2026-10-02T02:00:00+00:00"
     }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 1,
+    "fields": {
+      "order": 1,
+      "status": "out_for_delivery",
+      "location": "Boston, MA Local Delivery Facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-01T11:00:00+00:00",
+      "created_at": "2026-06-27T11:00:00+00:00",
+      "updated_at": "2026-06-27T11:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 2,
+    "fields": {
+      "order": 2,
+      "status": "in_transit",
+      "location": "Chicago, IL Local Delivery Facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-22T06:00:00+00:00",
+      "created_at": "2026-10-20T08:00:00+00:00",
+      "updated_at": "2026-10-21T06:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 3,
+    "fields": {
+      "order": 3,
+      "status": "delivered",
+      "location": "900 Congress Avenue, Austin, TX 78701, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-15T15:00:00+00:00",
+      "created_at": "2026-10-13T12:00:00+00:00",
+      "updated_at": "2026-10-15T02:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 4,
+    "fields": {
+      "order": 4,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-30T07:00:00+00:00",
+      "created_at": "2026-10-27T08:00:00+00:00",
+      "updated_at": "2026-10-28T07:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 5,
+    "fields": {
+      "order": 5,
+      "status": "delivered",
+      "location": "900 Congress Avenue, Austin, TX 78701, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-06-30T01:00:00+00:00",
+      "created_at": "2026-06-29T12:00:00+00:00",
+      "updated_at": "2026-06-29T22:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 6,
+    "fields": {
+      "order": 6,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-18T12:00:00+00:00",
+      "created_at": "2026-10-13T11:00:00+00:00",
+      "updated_at": "2026-10-14T12:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 7,
+    "fields": {
+      "order": 7,
+      "status": "cancelled",
+      "location": "Shipment cancelled before carrier handoff",
+      "delay_reason": null,
+      "estimated_delivery": null,
+      "created_at": "2026-10-08T14:00:00+00:00",
+      "updated_at": "2026-10-08T20:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 8,
+    "fields": {
+      "order": 8,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-13T03:00:00+00:00",
+      "created_at": "2026-08-10T15:00:00+00:00",
+      "updated_at": "2026-08-11T03:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 9,
+    "fields": {
+      "order": 9,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-05T21:00:00+00:00",
+      "created_at": "2026-08-31T22:00:00+00:00",
+      "updated_at": "2026-09-01T21:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 10,
+    "fields": {
+      "order": 10,
+      "status": "delayed",
+      "location": "Newark, NJ Regional Hub, USA",
+      "delay_reason": "High shipment volume caused a temporary processing delay.",
+      "estimated_delivery": "2026-07-15T17:00:00+00:00",
+      "created_at": "2026-07-13T13:00:00+00:00",
+      "updated_at": "2026-07-14T17:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 11,
+    "fields": {
+      "order": 11,
+      "status": "delivered",
+      "location": "310 Pine Street, Seattle, WA 98101, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-15T23:00:00+00:00",
+      "created_at": "2026-07-13T23:00:00+00:00",
+      "updated_at": "2026-07-15T15:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 12,
+    "fields": {
+      "order": 12,
+      "status": "delivered",
+      "location": "125 Market Street, San Francisco, CA 94105, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-22T14:00:00+00:00",
+      "created_at": "2026-07-21T09:00:00+00:00",
+      "updated_at": "2026-07-21T22:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 13,
+    "fields": {
+      "order": 13,
+      "status": "in_transit",
+      "location": "Chicago, IL Local Delivery Facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-10T21:00:00+00:00",
+      "created_at": "2026-09-06T04:00:00+00:00",
+      "updated_at": "2026-09-07T21:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 14,
+    "fields": {
+      "order": 14,
+      "status": "at_sorting_center",
+      "location": "Worcester, MA Regional Hub, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-21T12:00:00+00:00",
+      "created_at": "2026-07-15T23:00:00+00:00",
+      "updated_at": "2026-07-17T12:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 15,
+    "fields": {
+      "order": 15,
+      "status": "delivered",
+      "location": "125 Market Street, San Francisco, CA 94105, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-24T20:00:00+00:00",
+      "created_at": "2026-07-24T18:00:00+00:00",
+      "updated_at": "2026-07-24T18:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 16,
+    "fields": {
+      "order": 16,
+      "status": "picked_up",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-23T12:00:00+00:00",
+      "created_at": "2026-08-15T22:00:00+00:00",
+      "updated_at": "2026-08-17T12:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 17,
+    "fields": {
+      "order": 17,
+      "status": "delivered",
+      "location": "75 Michigan Avenue, Chicago, IL 60603, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-25T20:00:00+00:00",
+      "created_at": "2026-10-25T02:00:00+00:00",
+      "updated_at": "2026-10-25T10:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 18,
+    "fields": {
+      "order": 18,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-17T22:00:00+00:00",
+      "created_at": "2026-09-12T17:00:00+00:00",
+      "updated_at": "2026-09-13T22:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 19,
+    "fields": {
+      "order": 19,
+      "status": "delivered",
+      "location": "17 Newbury Street, Boston, MA 02116, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-09T02:00:00+00:00",
+      "created_at": "2026-08-06T22:00:00+00:00",
+      "updated_at": "2026-08-08T13:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 20,
+    "fields": {
+      "order": 20,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-11-16T00:00:00+00:00",
+      "created_at": "2026-11-12T14:00:00+00:00",
+      "updated_at": "2026-11-13T00:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 21,
+    "fields": {
+      "order": 21,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-10T07:00:00+00:00",
+      "created_at": "2026-10-03T18:00:00+00:00",
+      "updated_at": "2026-10-05T07:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 22,
+    "fields": {
+      "order": 22,
+      "status": "picked_up",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-16T09:00:00+00:00",
+      "created_at": "2026-07-09T22:00:00+00:00",
+      "updated_at": "2026-07-10T09:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 23,
+    "fields": {
+      "order": 23,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-06T01:00:00+00:00",
+      "created_at": "2026-08-02T17:00:00+00:00",
+      "updated_at": "2026-08-03T01:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 24,
+    "fields": {
+      "order": 24,
+      "status": "delivered",
+      "location": "125 Market Street, San Francisco, CA 94105, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-25T13:00:00+00:00",
+      "created_at": "2026-07-24T21:00:00+00:00",
+      "updated_at": "2026-07-24T21:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 25,
+    "fields": {
+      "order": 25,
+      "status": "picked_up",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-28T02:00:00+00:00",
+      "created_at": "2026-08-24T14:00:00+00:00",
+      "updated_at": "2026-08-25T02:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 26,
+    "fields": {
+      "order": 26,
+      "status": "at_origin",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-11-03T12:00:00+00:00",
+      "created_at": "2026-10-31T01:00:00+00:00",
+      "updated_at": "2026-11-01T12:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 27,
+    "fields": {
+      "order": 27,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-11-19T17:00:00+00:00",
+      "created_at": "2026-11-16T06:00:00+00:00",
+      "updated_at": "2026-11-17T17:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 28,
+    "fields": {
+      "order": 28,
+      "status": "cancelled",
+      "location": "Shipment cancelled before carrier handoff",
+      "delay_reason": null,
+      "estimated_delivery": null,
+      "created_at": "2026-09-30T07:00:00+00:00",
+      "updated_at": "2026-10-01T19:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 29,
+    "fields": {
+      "order": 29,
+      "status": "picked_up",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-11-11T10:00:00+00:00",
+      "created_at": "2026-11-06T11:00:00+00:00",
+      "updated_at": "2026-11-07T10:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 30,
+    "fields": {
+      "order": 30,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-16T04:00:00+00:00",
+      "created_at": "2026-10-11T17:00:00+00:00",
+      "updated_at": "2026-10-12T04:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 31,
+    "fields": {
+      "order": 31,
+      "status": "delivered",
+      "location": "48 Madison Avenue, New York, NY 10010, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-10T14:00:00+00:00",
+      "created_at": "2026-07-08T09:00:00+00:00",
+      "updated_at": "2026-07-09T21:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 32,
+    "fields": {
+      "order": 32,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-07-05T12:00:00+00:00",
+      "created_at": "2026-06-29T10:00:00+00:00",
+      "updated_at": "2026-06-29T12:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 33,
+    "fields": {
+      "order": 33,
+      "status": "cancelled",
+      "location": "Shipment cancelled before carrier handoff",
+      "delay_reason": null,
+      "estimated_delivery": null,
+      "created_at": "2026-09-16T10:00:00+00:00",
+      "updated_at": "2026-09-17T16:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 34,
+    "fields": {
+      "order": 34,
+      "status": "arrived_at_destination",
+      "location": "San Francisco, CA Local Delivery Facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-03T16:00:00+00:00",
+      "created_at": "2026-09-01T15:00:00+00:00",
+      "updated_at": "2026-09-02T16:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 35,
+    "fields": {
+      "order": 35,
+      "status": "delivered",
+      "location": "75 Michigan Avenue, Chicago, IL 60603, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-02T21:00:00+00:00",
+      "created_at": "2026-08-01T18:00:00+00:00",
+      "updated_at": "2026-08-02T13:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 36,
+    "fields": {
+      "order": 36,
+      "status": "at_origin",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-18T02:00:00+00:00",
+      "created_at": "2026-09-12T14:00:00+00:00",
+      "updated_at": "2026-09-13T02:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 37,
+    "fields": {
+      "order": 37,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-23T22:00:00+00:00",
+      "created_at": "2026-08-21T22:00:00+00:00",
+      "updated_at": "2026-08-21T22:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 38,
+    "fields": {
+      "order": 38,
+      "status": "in_transit",
+      "location": "Newark, NJ Regional Hub, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-15T12:00:00+00:00",
+      "created_at": "2026-10-12T12:00:00+00:00",
+      "updated_at": "2026-10-13T12:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 39,
+    "fields": {
+      "order": 39,
+      "status": "picked_up",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-14T00:00:00+00:00",
+      "created_at": "2026-09-09T16:00:00+00:00",
+      "updated_at": "2026-09-11T00:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 40,
+    "fields": {
+      "order": 40,
+      "status": "at_sorting_center",
+      "location": "Chicago, IL Local Delivery Facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-07T22:00:00+00:00",
+      "created_at": "2026-08-04T02:00:00+00:00",
+      "updated_at": "2026-08-04T22:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 41,
+    "fields": {
+      "order": 41,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-08-16T15:00:00+00:00",
+      "created_at": "2026-08-11T20:00:00+00:00",
+      "updated_at": "2026-08-12T15:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 42,
+    "fields": {
+      "order": 42,
+      "status": "delivered",
+      "location": "310 Pine Street, Seattle, WA 98101, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-22T03:00:00+00:00",
+      "created_at": "2026-10-20T01:00:00+00:00",
+      "updated_at": "2026-10-21T15:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 43,
+    "fields": {
+      "order": 43,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-02T06:00:00+00:00",
+      "created_at": "2026-08-27T06:00:00+00:00",
+      "updated_at": "2026-08-28T06:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 44,
+    "fields": {
+      "order": 44,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-11-05T04:00:00+00:00",
+      "created_at": "2026-10-30T16:00:00+00:00",
+      "updated_at": "2026-11-01T04:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 45,
+    "fields": {
+      "order": 45,
+      "status": "delivered",
+      "location": "310 Pine Street, Seattle, WA 98101, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-06-27T18:00:00+00:00",
+      "created_at": "2026-06-25T22:00:00+00:00",
+      "updated_at": "2026-06-27T16:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 46,
+    "fields": {
+      "order": 46,
+      "status": "in_transit",
+      "location": "Origin facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-22T13:00:00+00:00",
+      "created_at": "2026-10-16T08:00:00+00:00",
+      "updated_at": "2026-10-16T13:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 47,
+    "fields": {
+      "order": 47,
+      "status": "delivered",
+      "location": "125 Market Street, San Francisco, CA 94105, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-10-24T13:00:00+00:00",
+      "created_at": "2026-10-23T22:00:00+00:00",
+      "updated_at": "2026-10-24T10:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 48,
+    "fields": {
+      "order": 48,
+      "status": "cancelled",
+      "location": "Shipment cancelled before carrier handoff",
+      "delay_reason": null,
+      "estimated_delivery": null,
+      "created_at": "2026-07-13T14:00:00+00:00",
+      "updated_at": "2026-07-13T17:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 49,
+    "fields": {
+      "order": 49,
+      "status": "registered",
+      "location": "Awaiting carrier pickup",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-15T02:00:00+00:00",
+      "created_at": "2026-09-09T23:00:00+00:00",
+      "updated_at": "2026-09-11T02:00:00+00:00"
+    }
+  },
+  {
+    "model": "orders.tracking",
+    "pk": 50,
+    "fields": {
+      "order": 50,
+      "status": "at_sorting_center",
+      "location": "Boston, MA Local Delivery Facility, USA",
+      "delay_reason": null,
+      "estimated_delivery": "2026-09-27T11:00:00+00:00",
+      "created_at": "2026-09-22T07:00:00+00:00",
+      "updated_at": "2026-09-23T11:00:00+00:00"
+    }
   }
 ]
