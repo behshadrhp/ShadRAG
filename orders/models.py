@@ -53,7 +53,7 @@ class Order(models.Model):
     )
 
     # Tracking
-    trucking_number = models.CharField(max_length=100, default=unique_truck_number_string)
+    tracking_number = models.CharField(max_length=100, default=unique_truck_number_string)
 
     # Delivery
     delivery = models.TextField(null=True, blank=True)

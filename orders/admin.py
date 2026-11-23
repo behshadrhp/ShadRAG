@@ -87,7 +87,7 @@ class OrderAdmin(admin.ModelAdmin):
         "user",
         "amount",
         "status_badge",
-        "trucking_number",
+        "tracking_number",
         "created_at",
     )
 
@@ -104,13 +104,13 @@ class OrderAdmin(admin.ModelAdmin):
 
     search_fields = (
         "product_name",
-        "trucking_number",
+        "tracking_number",
         "user__username",
         "user__email",
     )
 
     readonly_fields = (
-        "trucking_number",
+        "tracking_number",
         "created_at",
         "updated_at",
     )
@@ -140,7 +140,7 @@ class OrderAdmin(admin.ModelAdmin):
         }),
         ("Shipping Information", {
             "fields": (
-                "trucking_number",
+                "tracking_number",
                 "carrier",
                 "delivery",
             ),
@@ -210,7 +210,7 @@ class RefoundRequestAdmin(admin.ModelAdmin):
         "user__username",
         "user__email",
         "order__product_name",
-        "order__trucking_number",
+        "order__tracking_number",
     )
 
     readonly_fields = (

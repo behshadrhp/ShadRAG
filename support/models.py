@@ -17,7 +17,7 @@ class Conversation(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
 
     def __str__(self):
-        return f"Conversation #{self.id} - {self.user.username} / Order #{self.order.trucking_number}"
+        return f"Conversation #{self.id} - {self.user.username} / Order #{self.order.tracking_number}"
 
 
 class MessageRoleType(models.TextChoices):

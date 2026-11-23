@@ -154,7 +154,7 @@ class ConversationAdmin(admin.ModelAdmin):
     search_fields = (
         "user__username",
         "user__email",
-        "order__trucking_number",
+        "order__tracking_number",
     )
 
     readonly_fields = (
@@ -220,7 +220,7 @@ class ConversationAdmin(admin.ModelAdmin):
         return format_html(
             '<a href="{}">{}</a>',
             url,
-            obj.order.trucking_number,
+            obj.order.tracking_number,
         )
 
     @admin.display(description="Messages")
@@ -268,7 +268,7 @@ class MessageAdmin(admin.ModelAdmin):
         "content",
         "conversation__user__username",
         "conversation__user__email",
-        "conversation__order__trucking_number",
+        "conversation__order__tracking_number",
     )
 
     readonly_fields = (
@@ -389,7 +389,7 @@ class AgentLogAdmin(admin.ModelAdmin):
         "message",
         "conversation__user__username",
         "conversation__user__email",
-        "conversation__order__trucking_number",
+        "conversation__order__tracking_number",
     )
 
     readonly_fields = (
