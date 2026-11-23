@@ -96,3 +96,41 @@ class RefoundRequest(models.Model):
 
     def __str__(self):
         return f"Refound for Order #{self.order.id}"
+
+
+class TrackingStatusType(models.TextChoices):
+    UNKNOWN = "unknown", "Unknown"
+    REGISTERED = "registered", "Registered"
+    PICKED_UP = "picked_up", "Picked Up"
+    IN_TRANSIT = "in_transit", "In Transit"
+    AT_ORIGIN = "at_origin", "At Origin Facility"
+    AT_SORTING_CENTER = "at_sorting_center", "At Sorting Center"
+    DEPARTED_FACILITY = "departed_facility", "Departed Facility"
+    ARRIVED_AT_DESTINATION = "arrived_at_destination", "Arrived at Destination"
+    OUT_FOR_DELIVERY = "out_for_delivery", "Out for Delivery"
+    DELIVERY_ATTEMPTED = "delivery_attempted", "Delivery Attempted"
+    DELAYED = "delayed", "Delayed"
+    EXCEPTION = "exception", "Exception"
+    AVAILABLE_FOR_PICKUP = "available_for_pickup", "Available for Pickup"
+    DELIVERED = "delivered", "Delivered"
+    RETURNED = "returned", "Returned to Sender"
+    CANCELLED = "cancelled", "Cancelled"
+
+
+class Tracking(models.Model):
+
+    # Relation
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="trackings")
+
+    # Initial
+    status = models.CharField(max_length=25, choices=TrackingStatusType.choices, default=TrackingStatusType.UNKNOWN)
+    location = models.TextField(null=True, blank=True)
+    delay_reason = models.TextField(null=True, blank=True)
+
+    # Timestamp
+    estimated_delivery = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"({self.status}) #{self.order.tracking_number}"
