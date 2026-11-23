@@ -1,6 +1,6 @@
 from django.utils import timezone
 
-from orders.models import Order
+from orders.models import Order, RefoundRequest
 
 
 def get_order_details(order_id):
@@ -22,3 +22,26 @@ def get_order_details(order_id):
         return {
             "error": f"Order #{order_id} not found.",
         }
+
+
+def get_refund_history(user_id):
+
+    refunds = RefoundRequest.objects.filter(user=user_id).order_by("-created_at")
+
+    history = []
+
+    for refund in refunds:
+        history.append(
+            {
+                "order_id": refund.order.id,
+                "product": refund.order.product_name,
+                "description": refund.description,
+                "status": refund.status,
+                "requested_on": refund.created_at.strftime("%d %b %Y"), # 12 May 2026
+            }
+        )
+
+    return {
+        "total_refund_requests": len(history),
+        "history": history
+    }
