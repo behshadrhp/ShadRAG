@@ -312,7 +312,7 @@ class MessageAdmin(admin.ModelAdmin):
     def conversation_link(self, obj):
 
         url = reverse(
-            "admin:your_app_conversation_change",
+            "admin:support_conversation_change",
             args=[obj.conversation_id],
         )
 
@@ -433,7 +433,7 @@ class AgentLogAdmin(admin.ModelAdmin):
     def conversation_link(self, obj):
 
         url = reverse(
-            "admin:your_app_conversation_change",
+            "admin:support_conversation_change",
             args=[obj.conversation_id],
         )
 
