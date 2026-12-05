@@ -21,8 +21,7 @@ def orders_detail(request, order_id):
     user = request.user
     order = get_object_or_404(Order, id=order_id)
     refunds = RefoundRequest.objects.filter(order=order)
-    print(refunds)
-
+    
     context = {
         "order": order,
         "refunds": refunds,
