@@ -363,18 +363,35 @@
 
 <script>
 
-  function showTyping(){
+  function showTyping() {
     const messages = document.getElementById("chat-messages");
-    messages.insertAdjacentHTML("beforeend", `
-    <div id="typing-indicator" class="agent-message p-2" style="font-size:13px;max-width:85%;">
-      Typing...
-    </div>
-    `);
+
+    // Check if chat container exists
+    if (!messages) return;
+
+    // Prevent duplicate typing indicators
+    if (document.getElementById("typing-indicator")) return;
+
+    const typing = document.createElement("div");
+
+    typing.id = "typing-indicator";
+    typing.className = "agent-message p-2";
+    typing.style.fontSize = "13px";
+    typing.style.maxWidth = "85%";
+    typing.textContent = "Typing...";
+
+    messages.appendChild(typing);
+
+    // Scroll to bottom
     messages.scrollTop = messages.scrollHeight;
   }
 
-  function hideTyping(){
-    document.getElementById("typing-indicator").remove();
+  function hideTyping() {
+    const typing = document.getElementById("typing-indicator");
+
+    if (typing !== null) {
+        typing.remove();
+    }
   }
 
   function showChat(){
@@ -440,7 +457,6 @@
       
     }
   }
-
     // send message on Enter key
     document.getElementById("chat-input").addEventListener("keydown", function(e){
       if(e.key === "Enter") sendMessage();
