@@ -92,12 +92,12 @@ def execute_tool(tool_name, tool_input):
 
 # AGENT LOOP --> while loop that loops until the task is done
 
-def run_support_agent(user_message, conversation_id):
+def run_support_agent(user, order, conversation):
 
-    conversation = Conversation.objects.get(id=conversation_id)
+    conversation = Conversation.objects.get(id=conversation.id)
 
     conversation_messages = []
-    for msg in conversation.messages.order_by("-created_at"):
+    for msg in conversation.messages.order_by("created_at"):
         conversation_messages.append(
             {
                 "role": msg.role,
@@ -111,10 +111,20 @@ def run_support_agent(user_message, conversation_id):
         messages=[
             {
                 "role": "system",
-                "content": SUPPORT_SYSTEM_PROMPT
+                "content": f"""
+            {SUPPORT_SYSTEM_PROMPT}
+
+            ORDER CONTEXT:
+            - Order ID: {order.id}
+            - Product: {order.product_name}
+            - Status: {order.get_status_display()}
+            - Amount: {order.amount}
+            - Tracking Number: {order.tracking_number or "Not available"}
+            - Customer ID: {user.id}
+            """
             },
             *conversation_messages
         ]
     )
-    
+
     return str(response.message.content)
