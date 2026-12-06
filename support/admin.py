@@ -41,7 +41,7 @@ class MessageInline(admin.TabularInline):
 
         styles = {
             MessageRoleType.USER: ("#1d4ed8", "#dbeafe"),
-            MessageRoleType.AGENT: ("#166534", "#dcfce7"),
+            MessageRoleType.ASSISTANT: ("#166534", "#dcfce7"),
         }
 
         color, background = styles.get(
@@ -327,7 +327,7 @@ class MessageAdmin(admin.ModelAdmin):
 
         styles = {
             MessageRoleType.USER: ("#1d4ed8", "#dbeafe"),
-            MessageRoleType.AGENT: ("#166534", "#dcfce7"),
+            MessageRoleType.ASSISTANT: ("#166534", "#dcfce7"),
         }
 
         color, background = styles.get(

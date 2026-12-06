@@ -34,6 +34,6 @@ def chat(request, order_id):
         reply = run_support_agent(user, order, conversation)
 
         # store the LLM reply
-        Message.objects.create(conversation=conversation, role=MessageRoleType.AGENT, content=reply) 
+        Message.objects.create(conversation=conversation, role=MessageRoleType.ASSISTANT, content=reply) 
 
         return JsonResponse({"reply": reply})

@@ -22,7 +22,7 @@ class Conversation(models.Model):
 
 class MessageRoleType(models.TextChoices):
     USER = "user", "User"
-    AGENT = "agent", "Agent"
+    ASSISTANT = "assistant", "Assistant"
 
 
 class Message(models.Model):

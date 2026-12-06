@@ -171,7 +171,7 @@
         // append the message to chat transcript
       } else if(event.type == "final"){
         appendLog(event.type, event.message);
-        appendMessage("agent", "Maya", event.message);
+        appendMessage("assistant", "Maya", event.message);
         // append the message to transcript
       }else{
         appendLog(event.type, event.message);

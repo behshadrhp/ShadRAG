@@ -443,12 +443,12 @@
 
       const data = await response.json()
       hideTyping();
-      appendMessage(data.reply, "agent");
+      appendMessage(data.reply, "assistant");
       input.disabled = false;
       input.focus();
     }catch(error){
       console.error("Error: ", error)
-      appendMessage("Sorry, something went wrong", "agent")
+      appendMessage("Sorry, something went wrong", "assistant")
       input.disabled = false;
       input.focus();
     } finally{
