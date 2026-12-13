@@ -3,7 +3,7 @@
     "model": "auth.user",
     "pk": 1,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "john.smith",
@@ -21,7 +21,7 @@
     "model": "auth.user",
     "pk": 2,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "emily.johnson",
@@ -39,7 +39,7 @@
     "model": "auth.user",
     "pk": 3,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "michael.brown",
@@ -57,7 +57,7 @@
     "model": "auth.user",
     "pk": 4,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "olivia.davis",
@@ -75,7 +75,7 @@
     "model": "auth.user",
     "pk": 5,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "daniel.wilson",
@@ -93,7 +93,7 @@
     "model": "auth.user",
     "pk": 6,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "sophia.miller",
@@ -111,7 +111,7 @@
     "model": "auth.user",
     "pk": 7,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "james.moore",
@@ -129,7 +129,7 @@
     "model": "auth.user",
     "pk": 8,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "ava.taylor",
@@ -147,7 +147,7 @@
     "model": "auth.user",
     "pk": 9,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "william.anderson",
@@ -165,7 +165,7 @@
     "model": "auth.user",
     "pk": 10,
     "fields": {
-      "password": "!",
+      "password": "pbkdf2_sha256$1500000$QS8Jy8DeTBfMszGc7nohgZ$x/Wl8eLUCIGm76RgAk7MXrLDJpM86glJ/syGsgs/yyM=",
       "last_login": null,
       "is_superuser": false,
       "username": "isabella.thomas",
