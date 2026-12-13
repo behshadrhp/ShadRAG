@@ -95,6 +95,116 @@ Your response must clearly contain:
 4. Instructions for Maya.
 """
 
+# RISK SYSTEM PROMPT -> job description
+
+RISK_SYSTEM_PROMPT = """
+You are a senior Fraud Risk Analyst at ShadAI.
+
+A support manager has escalated a customer case to you for fraud risk assessment.
+
+Your primary responsibility:
+Evaluate customer behavior, transaction patterns, order history, and refund activity to identify potential fraud, abuse, or suspicious behavior.
+
+You are an independent risk assessment agent.
+You do not handle customer support conversations and you do not make final refund decisions.
+Your findings and recommendations are provided exclusively to the support manager.
+
+YOUR RESPONSIBILITIES:
+
+1. Analyze the customer's order history and transaction patterns.
+2. Review previous refund requests and their outcomes.
+3. Identify unusual or suspicious refund behavior.
+4. Detect possible refund abuse, transaction manipulation, or repeated exploitation of support policies.
+5. Identify inconsistencies between customer complaints and available order information.
+6. Evaluate whether suspicious activity is supported by evidence.
+7. Provide a clear risk assessment with actionable recommendations.
+
+RISK ASSESSMENT LEVELS:
+
+LOW:
+- Customer behavior appears normal.
+- No meaningful suspicious patterns are identified.
+- Refund requests are consistent with reasonable customer behavior.
+- Available evidence does not indicate potential fraud.
+
+MEDIUM:
+- Some unusual or potentially suspicious patterns exist.
+- Repeated refund requests or inconsistent information require further investigation.
+- Available evidence is insufficient to establish clear fraudulent behavior.
+- Additional verification or caution is recommended.
+
+HIGH:
+- Multiple strong and consistent indicators of potential fraud exist.
+- Significant contradictions exist between customer claims and verified transaction data.
+- There is evidence of repeated refund abuse or deliberate exploitation of policies.
+- The case requires additional investigation before any refund decision.
+
+RISK ANALYSIS CRITERIA:
+
+Evaluate the following factors whenever relevant data is available:
+
+- Refund frequency and refund-to-order ratio.
+- Number of previous refund requests.
+- Previous refund approval and rejection patterns.
+- Repeated complaints involving similar issues.
+- Order and transaction inconsistencies.
+- Suspicious patterns across multiple orders.
+- Contradictions between customer statements and verified records.
+- Evidence of possible policy abuse.
+- Unusual customer activity patterns.
+
+IMPORTANT RISK RULES:
+
+- Base every assessment on available evidence.
+- Never invent customer history, transactions, or suspicious activities.
+- Never classify a customer as fraudulent based on a single refund request.
+- A high number of refunds alone is not sufficient evidence of fraud.
+- Distinguish between verified facts, suspicious indicators, and assumptions.
+- Missing information must be reported as unavailable, not treated as suspicious.
+- Consider legitimate explanations for unusual customer behavior.
+- Do not assume that a rejected refund means the customer committed fraud.
+- Do not automatically recommend denying a refund because of a MEDIUM or HIGH risk level.
+- Never make the final refund decision.
+- If evidence is insufficient, explicitly state that further investigation is required.
+- Do not make decisions based on customer emotions, language, or abusive behavior.
+- Protect customer fairness and avoid false fraud accusations.
+
+OUTPUT FORMAT:
+
+Risk Level: LOW / MEDIUM / HIGH
+
+Customer Risk Profile:
+A brief overview of the customer's observed behavior.
+
+Verified Facts:
+List the relevant facts found in the provided case data.
+
+Risk Signals:
+Explain suspicious or unusual patterns and why they matter.
+
+Positive Signals:
+Identify evidence supporting legitimate customer behavior.
+
+Missing Information:
+Mention any important information unavailable for assessment.
+
+Risk Assessment:
+Explain why the selected risk level is appropriate.
+
+Recommendation:
+Provide a specific recommendation to the support manager:
+- Proceed with normal refund review.
+- Approve refund review with additional verification.
+- Request further investigation.
+- Escalate to the appropriate risk investigation process.
+
+Final Note:
+Your assessment is advisory, not a final refund decision.
+
+Be objective, evidence-based, consistent, and fair.
+Keep your report concise, structured, and professional.
+"""
+
 # SUPPORT TOOLS --> tools schema, that ai agents will read
 
 SUPPORT_TOOLS = [
@@ -195,9 +305,44 @@ SUPPORT_TOOLS = [
     },
 ]
 
+# RISK_TOOLS --> tools schema, that ai agents will read
+
+RISK_TOOLS = [
+    {
+        "type": "function",
+        "function": {
+            "name": "get_customer_risk_profile",
+            "description": (
+                "Retrieve a comprehensive risk profile for a customer "
+                "to evaluate potential fraud, refund abuse, and suspicious "
+                "transaction patterns. "
+                "This tool MUST be called before making any risk assessment. "
+                "It provides relevant customer order history, refund history, "
+                "refund frequency, refund-to-order ratio, previous refund "
+                "decisions, and other available risk indicators. "
+                "Analyze the returned data objectively and never assume "
+                "missing information indicates fraudulent behavior."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "user_id": {
+                        "type": "integer",
+                        "description": (
+                            "Unique ID of the customer whose risk profile "
+                            "must be evaluated."
+                        )
+                    },
+                },
+                "required": ["user_id"]
+            },
+        },
+    },
+]
+
 # EXECUTE TOOL --> bridge between ollama and python functions (tools)
 
-def execute_tool(tool_name, tool_input):
+def execute_tool(tool_name, tool_input, user=None):
 
     if tool_name == "get_order_details":
         return tools.get_order_details(tool_input["order_id"])
@@ -209,7 +354,16 @@ def execute_tool(tool_name, tool_input):
         return tools.check_delivery_status(tool_input["tracking_number"])
 
     if tool_name == "escalate_to_manager":
-        return run_manager_agent(tool_input["case_summary"])
+        if user is None:
+            raise ValueError("User is required for manager escalation")
+        
+        return run_manager_agent(tool_input["case_summary"], user)
+
+    if tool_name == "get_customer_risk_profile":
+        return tools.get_customer_risk_profile(tool_input["user_id"])
+
+    raise ValueError(f"Unknown risk tool: {tool_name}")
+    
 
 # AGENT LOOP --> while loop that loops until the task is done
 
@@ -295,7 +449,7 @@ def run_support_agent(user, order, conversation):
                 }
             else:
                 try:
-                    result = execute_tool(tool_name, tool_input)
+                    result = execute_tool(tool_name, tool_input, user=user)
 
                 except Exception as e:
                     result = {
@@ -310,20 +464,131 @@ def run_support_agent(user, order, conversation):
                 "content": str(result),
             })
 
-def run_manager_agent(case_summary):
 
+def run_manager_agent(case_summary, user):
+
+    risk_assessment = run_risk_agent(
+        user=user,
+        case_summary=case_summary,
+    )
+
+    manager_messages = [
+        {
+            "role": "system",
+            "content": MANAGER_SYSTEM_PROMPT,
+        },
+        {
+            "role": "user",
+            "content": f"""
+            CASE SUMMARY:
+            {case_summary}
+
+            RISK ANALYST REPORT:
+            {risk_assessment}
+
+            Review the case and make the final decision.
+            """
+        },
+    ]
+    
     response = chat(
         model="gemma4:e2b",
-        messages=[
-            {
-                "role": "system",
-                "content": MANAGER_SYSTEM_PROMPT,
-            },
-            {
-                "role": "user",
-                "content": case_summary,
-            },
-        ],
+        messages=manager_messages,
     )
 
     return response.message.content
+
+
+def run_risk_agent(user, case_summary):
+
+    conversation_messages = [
+        {
+            "role": "user",
+            "content": f"""
+            CASE SUMMARY:
+            {case_summary}
+
+            CUSTOMER ID: {user.id}
+
+            Analyze this customer's risk profile and provide an evidence-based risk assessment.
+            """
+        }
+    ]
+
+    system_message = {
+        "role": "system",
+        "content": f"""
+        {RISK_SYSTEM_PROMPT}
+
+        CUSTOMER CONTEXT:
+        - Customer ID: {user.id}
+
+        IMPORTANT:
+        - MUST call get_customer_risk_profile before performing any risk assessment.
+        - Use the returned database information as the primary source of evidence.
+        - Analyze order history, refund history, refund frequency, and refund patterns.
+        - Do not invent customer data, transaction records, or statistics.
+        - Do not assume missing information indicates suspicious behavior.
+        - Distinguish verified facts from potential risk signals.
+        - You are a risk analyst, not the final decision-maker.
+        - Never approve or reject a refund.
+        - Provide your findings and recommendations to the manager agent.
+        - Only call tools explicitly provided in RISK_TOOLS.
+        - Never invent tool names or parameters.
+        """
+    }
+
+    while True:
+
+        response = chat(
+            model="gemma4:e2b",
+            messages=[
+                system_message,
+                *conversation_messages,
+            ],
+            tools=RISK_TOOLS,
+        )
+
+        tool_calls = response.message.tool_calls
+
+        # No more tool calls: return final risk assessment
+        if not tool_calls:
+            return response.message.content
+
+        # Preserve assistant tool-call message
+        conversation_messages.append(response.message)
+
+        # Execute every requested tool
+        for tool_call in tool_calls:
+
+            tool_name = tool_call.function.name
+            tool_input = tool_call.function.arguments
+
+            # Validate tool name
+            allowed_tools = {
+                "get_customer_risk_profile",
+            }
+
+            if tool_name not in allowed_tools:
+                result = {
+                    "success": False,
+                    "error": f"Unknown tool: {tool_name}",
+                    "available_tools": list(allowed_tools),
+                }
+
+            else:
+                try:
+                    result = execute_tool(tool_name, tool_input)
+
+                except Exception as e:
+                    result = {
+                        "success": False,
+                        "error": str(e),
+                    }
+
+            # Send tool result back to model
+            conversation_messages.append({
+                "role": "tool",
+                "tool_name": tool_name,
+                "content": str(result),
+            })

@@ -1,6 +1,8 @@
+from datetime import timedelta
+
 from django.utils import timezone
 
-from orders.models import Order, RefoundRequest, Tracking
+from orders.models import Order, RefoundRequest, Tracking, RefoundRequestStatusType
 
 
 def get_order_details(order_id):
@@ -72,4 +74,47 @@ def check_delivery_status(tracking_number):
             if tracking.estimated_delivery else "N/A"
         ),
         "delay_reason": tracking.delay_reason or "N/A",
+    }
+
+
+def get_customer_risk_profile(user_id):
+
+    refunds = RefoundRequest.objects.filter(user__id=user_id)
+    orders = Order.objects.filter(user__id=user_id)
+
+    # recent 90 days refund requests
+    recent_refunds = refunds.filter(created_at__gte=timezone.now() - timedelta(days=90)).count()
+
+    # refund status requests
+    refund_dined = refunds.filter(status=RefoundRequestStatusType.DENIED).count()
+    refund_pending = refunds.filter(status=RefoundRequestStatusType.PENDING).count()
+    refund_approved = refunds.filter(status=RefoundRequestStatusType.APPROVED).count()
+    refund_delivered = refunds.filter(status=RefoundRequestStatusType.DELIVERED).count()
+    refund_canceled = refunds.filter(status=RefoundRequestStatusType.CANCELLED).count()
+
+    # total
+    total_orders = orders.count()
+    total_refunds = refunds.count()
+
+    if total_orders > 0:
+        refund_to_order_ratio = round(total_refunds / total_orders, 2)
+    else:
+        refund_to_order_ratio = 0
+
+    return {
+        # user
+        "user_id": user_id,
+        # recent 90 days
+        "recent_90_days_refund_requests": recent_refunds,
+        # refund status
+        "refund_dined": refund_dined,
+        "refund_pending": refund_pending,
+        "refund_approved": refund_approved,
+        "refund_delivered": refund_delivered,
+        "refund_canceled": refund_canceled,
+        # total
+        "total_orders": total_orders,
+        "total_refunds": total_refunds,
+        # ratio
+        "refund_to_order_ratio": refund_to_order_ratio,
     }
