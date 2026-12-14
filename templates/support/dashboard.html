@@ -1,61 +1,754 @@
+
 {% extends "support/dashboard_base.html" %}
 
-{% block content %}
-      <h5 class="fw-bold mb-4">Conversations</h5>
+{% block title %}Conversations{% endblock %}
 
-      <div class="card">
-        <div class="table-responsive">
-          <table class="table table-hover mb-0">
-            <thead class="table-light">
-              <tr style="font-size:12px;">
-                <th class="px-4">Customer</th>
-                <th>Order</th>
-                <th>Product</th>
-                <th>Manager Involved</th>
-                <th>Risk Assessed</th>
-                <th>Status</th>
-                <th>Date</th>
-                <th></th>
-              </tr>
-            </thead>
-            <tbody style="font-size:13px;" class="align-middle">
-            {% for conv in conversations %} 
-            <tr>
-                <td class="px-4">{{ conv.user.first_name }} {{ conv.user.last_name }}</td>
-                <td>Order #{{ conv.order.id }}</td>
-                <td>{{ conv.order.product_name }}</td>
-                <td>
-                    {% if conv.manager_involved %}
-                    <span class="badge bg-warning text-dark">Yes</span>
-                    {% else %}
-                    <span class="text-muted">-</span>
-                    {% endif %}
-                </td>
-                <td>
-                    {% if conv.risk_assessed %}
-                    <span class="badge bg-danger text-light">Yes</span>
-                    {% else %}
-                    <span class="text-muted">-</span>
-                    {% endif %}
-                </td>
-                <td>
-                    {% if conv.order.status == 'pending' %}
-                        <span class="badge bg-primary">Pending</span>
-                    {% elif conv.order.status == 'dispatched' %}
-                        <span class="badge bg-warning text-dark">Dispatched</span>
-                    {% elif conv.order.status == 'delivered' %}
-                        <span class="badge bg-success">Delivered</span>
-                    {% elif conv.order.status == 'cancelled' %}
-                        <span class="badge bg-danger">Cancelled</span>
-                    {% endif %}
-                </td>
-                <td class="text-muted">{{ conv.created_at }}</td>
-                <td><a href="{% url 'conversation_detail' conv.id %}" class="btn btn-sm btn-outline-secondary">View</a></td>
-            </tr>
-            {% endfor %}
-              
-            </tbody>
-          </table>
+{% block page_title %}Conversations{% endblock %}
+
+{% block extra_css %}
+
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 28px;
+    }
+
+    .page-heading {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .page-eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--primary);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    .page-eyebrow .material-symbols-rounded {
+        font-size: 17px;
+    }
+
+    .page-heading h1 {
+        color: var(--on-surface);
+        font-size: 26px;
+        font-weight: 700;
+        letter-spacing: -.7px;
+        margin: 0;
+    }
+
+    .page-description {
+        color: var(--on-surface-variant);
+        font-size: 12px;
+        line-height: 1.7;
+    }
+
+    .conversation-count {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px 15px;
+        border: 1px solid var(--outline-variant);
+        border-radius: 100px;
+        background: var(--surface);
+        color: var(--on-surface-variant);
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .conversation-count strong {
+        color: var(--primary);
+        font-size: 13px;
+    }
+
+    /* Table Card */
+
+    .table-card {
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--outline-variant);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+    }
+
+    .table-card-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 15px;
+        padding: 21px 24px;
+        border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .table-card-title {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+    }
+
+    .table-card-icon {
+        width: 39px;
+        height: 39px;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+    }
+
+    .table-card-icon .material-symbols-rounded {
+        font-size: 21px;
+    }
+
+    .table-card-title h2 {
+        color: var(--on-surface);
+        font-size: 13px;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .table-card-title p {
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        margin-top: 4px;
+    }
+
+    .table-responsive {
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .conversation-table {
+        width: 100%;
+        min-width: 900px;
+        border-collapse: collapse;
+        text-align: left;
+    }
+
+    .conversation-table thead {
+        background: var(--surface-container);
+    }
+
+    .conversation-table th {
+        padding: 15px 17px;
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .conversation-table th:first-child,
+    .conversation-table td:first-child {
+        padding-left: 24px;
+    }
+
+    .conversation-table th:last-child,
+    .conversation-table td:last-child {
+        padding-right: 24px;
+    }
+
+    .conversation-table td {
+        padding: 17px;
+        color: var(--on-surface);
+        font-size: 11px;
+        border-bottom: 1px solid var(--outline-variant);
+        vertical-align: middle;
+    }
+
+    .conversation-table tbody tr {
+        transition: background .2s ease;
+    }
+
+    .conversation-table tbody tr:hover {
+        background: #f9f8ff;
+    }
+
+    .conversation-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* Customer */
+
+    .customer-cell {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 150px;
+    }
+
+    .customer-avatar {
+        width: 35px;
+        height: 35px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .customer-name {
+        font-size: 11px;
+        font-weight: 700;
+        color: var(--on-surface);
+        white-space: nowrap;
+    }
+
+    .customer-label {
+        margin-top: 4px;
+        color: var(--on-surface-variant);
+        font-size: 9px;
+    }
+
+    /* Order */
+
+    .order-reference {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .order-reference .material-symbols-rounded {
+        font-size: 16px;
+    }
+
+    .product-name {
+        display: block;
+        max-width: 180px;
+        color: var(--on-surface);
+        font-size: 11px;
+        font-weight: 600;
+        line-height: 1.6;
+    }
+
+    /* Indicators */
+
+    .indicator {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 6px 10px;
+        border-radius: 100px;
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .indicator .material-symbols-rounded {
+        font-size: 14px;
+    }
+
+    .indicator-yes {
+        background: var(--warning-container);
+        color: var(--warning);
+    }
+
+    .indicator-risk {
+        background: var(--error-container);
+        color: var(--error);
+    }
+
+    .indicator-no {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--on-surface-variant);
+        font-size: 10px;
+    }
+
+    .indicator-no .material-symbols-rounded {
+        font-size: 15px;
+    }
+
+    /* Order Status */
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 10px;
+        border-radius: 100px;
+        font-size: 9px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .status-badge .material-symbols-rounded {
+        font-size: 14px;
+    }
+
+    .status-pending {
+        background: #dce7ff;
+        color: #345b9b;
+    }
+
+    .status-dispatched {
+        background: #ffedc2;
+        color: #8a5700;
+    }
+
+    .status-delivered {
+        background: #d5f5df;
+        color: #287a52;
+    }
+
+    .status-cancelled {
+        background: #ffdad6;
+        color: #ba1a1a;
+    }
+
+    .status-unknown {
+        background: var(--surface-container);
+        color: var(--on-surface-variant);
+    }
+
+    /* Date */
+
+    .date-cell {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        white-space: nowrap;
+    }
+
+    .date-cell .material-symbols-rounded {
+        font-size: 16px;
+    }
+
+    /* View Button */
+
+    .view-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 8px 13px;
+        border: 1px solid var(--outline-variant);
+        border-radius: 100px;
+        background: var(--surface);
+        color: var(--on-surface);
+        font-size: 10px;
+        font-weight: 600;
+        white-space: nowrap;
+        transition: .2s ease;
+    }
+
+    .view-button:hover {
+        background: var(--primary);
+        border-color: var(--primary);
+        color: white;
+    }
+
+    .view-button .material-symbols-rounded {
+        font-size: 16px;
+    }
+
+    /* Empty State */
+
+    .empty-state {
+        padding: 75px 25px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .empty-icon {
+        width: 68px;
+        height: 68px;
+        display: grid;
+        place-items: center;
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        border-radius: 22px;
+        margin-bottom: 20px;
+    }
+
+    .empty-icon .material-symbols-rounded {
+        font-size: 33px;
+    }
+
+    .empty-state h3 {
+        color: var(--on-surface);
+        font-size: 16px;
+        font-weight: 700;
+        margin-bottom: 8px;
+    }
+
+    .empty-state p {
+        max-width: 340px;
+        color: var(--on-surface-variant);
+        font-size: 11px;
+        line-height: 1.8;
+    }
+
+    /* Responsive */
+
+    @media (max-width: 700px) {
+        .page-header {
+            align-items: flex-start;
+            flex-direction: column;
+        }
+
+        .page-heading h1 {
+            font-size: 23px;
+        }
+
+        .table-card-header {
+            padding: 17px;
+        }
+    }
+
+{% endblock %}
+
+
+{% block content %}
+
+    <!-- Page Header -->
+    <section class="page-header">
+
+        <div class="page-heading">
+
+            <div class="page-eyebrow">
+                <span class="material-symbols-rounded">forum</span>
+                SUPPORT MANAGEMENT
+            </div>
+
+            <h1>Conversations</h1>
+
+            <p>
+                Monitor customer support conversations, review risk assessments,
+                and track manager involvement.
+            </p>
+
         </div>
-      </div>
+
+        <div class="conversation-count">
+            Total Conversations:
+            <strong>{{ conversations.count }}</strong>
+        </div>
+
+    </section>
+
+
+    <!-- Conversations Table -->
+    <section class="table-card">
+
+        <div class="table-card-header">
+
+            <div class="table-card-title">
+
+                <div class="table-card-icon">
+                    <span class="material-symbols-rounded">forum</span>
+                </div>
+
+                <div>
+                    <h2>All Conversations</h2>
+                    <p>Customer support activity and order information</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        {% if conversations %}
+
+        <div class="table-responsive">
+
+            <table class="conversation-table">
+
+                <thead>
+                    <tr>
+                        <th>Customer</th>
+                        <th>Order</th>
+                        <th>Product</th>
+                        <th>Manager Involved</th>
+                        <th>Risk Assessed</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for conv in conversations %}
+
+                    <tr>
+
+                        <!-- Customer -->
+                        <td>
+
+                            <div class="customer-cell">
+
+                                <div class="customer-avatar">
+                                    {{ conv.user.first_name|default:conv.user.username|slice:":1"|upper }}
+                                </div>
+
+                                <div>
+
+                                    <div class="customer-name">
+                                        {{ conv.user.first_name }} {{ conv.user.last_name }}
+                                    </div>
+
+                                    <div class="customer-label">
+                                        Customer
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- Order -->
+                        <td>
+
+                            <span class="order-reference">
+
+                                <span class="material-symbols-rounded">
+                                    receipt_long
+                                </span>
+
+                                #{{ conv.order.id }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Product -->
+                        <td>
+
+                            <span class="product-name">
+                                {{ conv.order.product_name }}
+                            </span>
+
+                        </td>
+
+
+                        <!-- Manager Involved -->
+                        <td>
+
+                            {% if conv.manager_involved %}
+
+                                <span class="indicator indicator-yes">
+
+                                    <span class="material-symbols-rounded">
+                                        support_agent
+                                    </span>
+
+                                    Yes
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="indicator-no">
+
+                                    <span class="material-symbols-rounded">
+                                        remove
+                                    </span>
+
+                                    No
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Risk Assessed -->
+                        <td>
+
+                            {% if conv.risk_assessed %}
+
+                                <span class="indicator indicator-risk">
+
+                                    <span class="material-symbols-rounded">
+                                        warning
+                                    </span>
+
+                                    Yes
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="indicator-no">
+
+                                    <span class="material-symbols-rounded">
+                                        remove
+                                    </span>
+
+                                    No
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Order Status -->
+                        <td>
+
+                            {% if conv.order.status == 'pending' %}
+
+                                <span class="status-badge status-pending">
+
+                                    <span class="material-symbols-rounded">
+                                        schedule
+                                    </span>
+
+                                    Pending
+
+                                </span>
+
+                            {% elif conv.order.status == 'dispatched' %}
+
+                                <span class="status-badge status-dispatched">
+
+                                    <span class="material-symbols-rounded">
+                                        local_shipping
+                                    </span>
+
+                                    Dispatched
+
+                                </span>
+
+                            {% elif conv.order.status == 'delivered' %}
+
+                                <span class="status-badge status-delivered">
+
+                                    <span class="material-symbols-rounded">
+                                        check_circle
+                                    </span>
+
+                                    Delivered
+
+                                </span>
+
+                            {% elif conv.order.status == 'cancelled' %}
+
+                                <span class="status-badge status-cancelled">
+
+                                    <span class="material-symbols-rounded">
+                                        cancel
+                                    </span>
+
+                                    Cancelled
+
+                                </span>
+
+                            {% else %}
+
+                                <span class="status-badge status-unknown">
+
+                                    <span class="material-symbols-rounded">
+                                        info
+                                    </span>
+
+                                    {{ conv.order.get_status_display }}
+
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- Date -->
+                        <td>
+
+                            <span class="date-cell">
+
+                                <span class="material-symbols-rounded">
+                                    calendar_today
+                                </span>
+
+                                {{ conv.created_at|date:"d M Y, H:i" }}
+
+                            </span>
+
+                        </td>
+
+
+                        <!-- Actions -->
+                        <td>
+
+                            <a
+                                href="{% url 'conversation_detail' conv.id %}"
+                                class="view-button"
+                            >
+
+                                View Details
+
+                                <span class="material-symbols-rounded">
+                                    arrow_forward
+                                </span>
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+
+        {% else %}
+
+        <!-- Empty State -->
+        <div class="empty-state">
+
+            <div class="empty-icon">
+
+                <span class="material-symbols-rounded">
+                    forum
+                </span>
+
+            </div>
+
+            <h3>No Conversations Yet</h3>
+
+            <p>
+                There are no customer support conversations available.
+                Once customers start interacting with the support assistant,
+                their conversations will appear here.
+            </p>
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
 {% endblock %}

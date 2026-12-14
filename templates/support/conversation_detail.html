@@ -1,204 +1,1908 @@
+
 {% extends "support/dashboard_base.html" %}
 
-{% block content %}
-      <!-- Header -->
-      <div class="d-flex align-items-center gap-3 mb-4">
-        <a href="{% url 'dashboard' %}" class="text-muted text-decoration-none" style="font-size:13px;">← Back</a>
-        <h5 class="fw-bold mb-0">Conversation #{{ conversation.id }}</h5>
-        <span class="text-muted" style="font-size:13px;">{{ conversation.user.first_name }} {{ conversation.user.last_name }} · Order #{{ conversation.order.id }} · {{ conversation.order.product_name }}</span>
-      </div>
+{% block title %}Conversation #{{ conversation.id }}{% endblock %}
 
-      <!-- Two Column Layout -->
-      <div class="row g-3" style="height:calc(100vh - 160px);">
+{% block page_title %}Conversation Details{% endblock %}
+
+
+{% block extra_css %}
+
+    :root {
+        --activity-tool: #5355c9;
+        --activity-result: #64748b;
+        --activity-manager: #a56800;
+        --activity-risk: #ba1a1a;
+        --activity-final: #287a52;
+        --activity-purple: #7546b8;
+    }
+
+    /* Page Header */
+
+    .conversation-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .header-main {
+        min-width: 0;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--on-surface-variant);
+        font-size: 11px;
+        font-weight: 600;
+        margin-bottom: 17px;
+        transition: .2s ease;
+    }
+
+    .back-link:hover {
+        color: var(--primary);
+    }
+
+    .back-link .material-symbols-rounded {
+        font-size: 17px;
+    }
+
+    .page-eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+        color: var(--primary);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 1px;
+        margin-bottom: 9px;
+    }
+
+    .page-eyebrow .material-symbols-rounded {
+        font-size: 17px;
+    }
+
+    .conversation-title {
+        color: var(--on-surface);
+        font-size: 25px;
+        font-weight: 700;
+        letter-spacing: -.7px;
+        overflow-wrap: anywhere;
+    }
+
+    .conversation-meta {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        color: var(--on-surface-variant);
+        font-size: 11px;
+        margin-top: 10px;
+        line-height: 1.7;
+    }
+
+    .meta-separator {
+        color: var(--outline);
+    }
+
+    .conversation-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+
+    .conversation-meta-item .material-symbols-rounded {
+        font-size: 15px;
+    }
+
+    .conversation-id {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 12px;
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        border-radius: 100px;
+        font-size: 10px;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    /* Two Column Layout */
+
+    .conversation-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: stretch;
+    }
+
+    /* Panel */
+
+    .panel {
+        min-width: 0;
+        min-height: 580px;
+        height: calc(100vh - 245px);
+        max-height: 900px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        background: var(--surface);
+        border: 1px solid var(--outline-variant);
+        border-radius: 21px;
+        box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+        min-height: 67px;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 15px 20px;
+        border-bottom: 1px solid var(--outline-variant);
+    }
+
+    .panel-heading {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        min-width: 0;
+    }
+
+    .panel-icon {
+        width: 37px;
+        height: 37px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 12px;
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+    }
+
+    .panel-icon .material-symbols-rounded {
+        font-size: 21px;
+    }
+
+    .panel-title {
+        color: var(--on-surface);
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .panel-subtitle {
+        color: var(--on-surface-variant);
+        font-size: 9px;
+        margin-top: 4px;
+    }
+
+    .panel-header-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .panel-count {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 25px;
+        height: 25px;
+        padding: 0 7px;
+        border-radius: 100px;
+        background: var(--surface-container);
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    /* Scroll Area */
+
+    .panel-body {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        overflow-x: hidden;
+        padding: 20px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--outline) transparent;
+    }
+
+    .panel-body::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .panel-body::-webkit-scrollbar-thumb {
+        background: var(--outline);
+        border-radius: 10px;
+    }
+
+    /* Chat Transcript */
+
+    .chat-messages {
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+    }
+
+    .message-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 9px;
+    }
+
+    .message-row.assistant {
+        justify-content: flex-end;
+    }
+
+    .message-avatar {
+        width: 31px;
+        height: 31px;
+        flex-shrink: 0;
+        display: grid;
+        place-items: center;
+        border-radius: 50%;
+        background: var(--surface-container);
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        font-weight: 700;
+    }
+
+    .message-row.assistant .message-avatar {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+    }
+
+    .message-content {
+        max-width: 85%;
+        min-width: 0;
+    }
+
+    .message-row.assistant .message-content {
+        text-align: right;
+    }
+
+    .message-sender {
+        color: var(--on-surface-variant);
+        font-size: 10px;
+        font-weight: 600;
+        margin-bottom: 6px;
+    }
+
+    .message-bubble {
+        display: inline-block;
+        padding: 11px 14px;
+        border-radius: 5px 16px 16px 16px;
+        background: var(--surface-container);
+        color: var(--on-surface);
+        font-size: 12px;
+        line-height: 1.8;
+        text-align: left;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    .message-row.assistant .message-bubble {
+        background: var(--primary-container);
+        color: var(--on-primary-container);
+        border-radius: 16px 5px 16px 16px;
+    }
+
+    .chat-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        min-height: 250px;
+        color: var(--on-surface-variant);
+        text-align: center;
+    }
+
+    .chat-empty .material-symbols-rounded {
+        font-size: 35px;
+        color: var(--outline);
+        margin-bottom: 12px;
+    }
+
+    .chat-empty p {
+        font-size: 11px;
+    }
+
+    /* Agent Activity */
+
+    .activity-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .connection-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--on-surface-variant);
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    .connection-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #35a56b;
+        box-shadow: 0 0 0 3px rgba(53,165,107,.12);
+    }
+
+    .connection-status.disconnected .connection-dot {
+        background: #ba1a1a;
+        box-shadow: 0 0 0 3px rgba(186,26,26,.12);
+    }
+
+    .activity-list {
+        display: flex;
+        flex-direction: column;
+        gap: 13px;
+    }
+
+    .activity-entry {
+        position: relative;
+        padding: 14px;
+        background: var(--surface);
+        border: 1px solid var(--outline-variant);
+        border-radius: 15px;
+        min-width: 0;
+    }
+
+    .activity-entry:hover {
+        border-color: var(--outline);
+    }
+
+    .activity-entry-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 10px;
+    }
+
+    .activity-type {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 9px;
+        border-radius: 100px;
+        font-size: 9px;
+        font-weight: 700;
+        letter-spacing: .2px;
+    }
+
+    .activity-type .material-symbols-rounded {
+        font-size: 14px;
+    }
+
+    .type-tool_call {
+        background: #e2e0ff;
+        color: #4547aa;
+    }
+
+    .type-tool_result {
+        background: #e8eaf0;
+        color: #536078;
+    }
+
+    .type-manager {
+        background: #ffedc2;
+        color: #8a5700;
+    }
+
+    .type-risk {
+        background: #ffdad6;
+        color: #ba1a1a;
+    }
+
+    .type-final {
+        background: #d5f5df;
+        color: #287a52;
+    }
+
+    .type-json {
+        background: #f0e4ff;
+        color: #7546b8;
+    }
+
+    .type-default {
+        background: var(--surface-container);
+        color: var(--on-surface-variant);
+    }
+
+    .activity-time {
+        color: var(--on-surface-variant);
+        font-size: 9px;
+        white-space: nowrap;
+    }
+
+    .activity-message {
+        color: var(--on-surface-variant);
+        font-size: 11px;
+        line-height: 1.8;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+    }
+
+    /* Structured JSON Viewer */
+
+    .json-viewer {
+        min-width: 0;
+        overflow: hidden;
+    }
+
+    .json-event-header {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 12px;
+    }
+
+    .json-event-name {
+        color: var(--on-surface);
+        font-size: 11px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .json-event-label {
+        padding: 4px 8px;
+        border-radius: 7px;
+        background: #f0e4ff;
+        color: #7546b8;
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .json-tree {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        min-width: 0;
+    }
+
+    .json-property {
+        display: grid;
+        grid-template-columns: minmax(90px, 125px) minmax(0, 1fr);
+        align-items: start;
+        gap: 9px;
+        padding: 7px 9px;
+        background: var(--surface-container);
+        border-radius: 9px;
+        min-width: 0;
+    }
+
+    .json-key {
+        color: #5755a8;
+        font-family: 'Inter', sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .json-value {
+        color: var(--on-surface);
+        font-family: 'Inter', sans-serif;
+        font-size: 10px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+        white-space: pre-wrap;
+        min-width: 0;
+    }
+
+    .json-string {
+        color: #287a52;
+    }
+
+    .json-number {
+        color: #a56800;
+        font-weight: 700;
+    }
+
+    .json-boolean {
+        color: #7546b8;
+        font-weight: 700;
+    }
+
+    .json-null {
+        color: var(--on-surface-variant);
+        font-style: italic;
+    }
+
+    .json-nested {
+        min-width: 0;
+        border: 1px solid var(--outline-variant);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--surface);
+    }
+
+    .json-nested > summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 11px;
+        background: var(--surface-container);
+        color: var(--on-surface);
+        cursor: pointer;
+        list-style: none;
+        font-size: 10px;
+        font-weight: 600;
+    }
+
+    .json-nested > summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .json-nested > summary::after {
+        content: "expand_more";
+        font-family: 'Material Symbols Rounded';
+        font-size: 17px;
+        color: var(--on-surface-variant);
+        transition: transform .2s ease;
+    }
+
+    .json-nested[open] > summary::after {
+        transform: rotate(180deg);
+    }
+
+    .json-nested-content {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 9px;
+        min-width: 0;
+    }
+
+    .json-nested-content .json-property {
+        grid-template-columns: minmax(75px, 110px) minmax(0, 1fr);
+        background: var(--background);
+    }
+
+    .json-index {
+        color: var(--on-surface-variant);
+        font-size: 9px;
+        font-weight: 700;
+    }
+
+    .json-raw-toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 6px 9px;
+        border: 1px solid var(--outline-variant);
+        border-radius: 8px;
+        background: var(--surface);
+        color: var(--on-surface-variant);
+        font-size: 9px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .json-raw-toggle:hover {
+        color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .json-raw {
+        display: none;
+        max-height: 400px;
+        overflow: auto;
+        margin-top: 10px;
+        padding: 12px;
+        border-radius: 10px;
+        background: #202134;
+        color: #e4e5f4;
+        font-family: monospace;
+        font-size: 10px;
+        line-height: 1.7;
+        white-space: pre;
+        overflow-wrap: normal;
+        tab-size: 2;
+    }
+
+    .json-raw.visible {
+        display: block;
+    }
+
+    /* Spinner */
+
+    .activity-spinner {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 14px;
+        border: 1px dashed var(--outline);
+        border-radius: 12px;
+        color: var(--on-surface-variant);
+        font-size: 10px;
+    }
+
+    .spinner-dots {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    .spinner-dots span {
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: var(--primary);
+        animation: dotPulse 1.2s infinite ease-in-out;
+    }
+
+    .spinner-dots span:nth-child(2) {
+        animation-delay: .15s;
+    }
+
+    .spinner-dots span:nth-child(3) {
+        animation-delay: .3s;
+    }
+
+    @keyframes dotPulse {
+        0%, 60%, 100% {
+            transform: translateY(0);
+            opacity: .4;
+        }
+        30% {
+            transform: translateY(-4px);
+            opacity: 1;
+        }
+    }
+
+    /* Responsive */
+
+    @media (max-width: 1050px) {
+        .conversation-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .panel {
+            height: 600px;
+            min-height: 450px;
+            max-height: none;
+        }
+    }
+
+    @media (max-width: 650px) {
+        .conversation-header {
+            flex-direction: column;
+        }
+
+        .conversation-title {
+            font-size: 21px;
+        }
+
+        .conversation-id {
+            align-self: flex-start;
+        }
+
+        .panel {
+            height: 550px;
+            min-height: 400px;
+            border-radius: 17px;
+        }
+
+        .panel-header {
+            padding: 13px 15px;
+        }
+
+        .panel-body {
+            padding: 14px;
+        }
+
+        .json-property {
+            grid-template-columns: 85px minmax(0, 1fr);
+        }
+
+        .json-nested-content .json-property {
+            grid-template-columns: 70px minmax(0, 1fr);
+        }
+    }
+
+{% endblock %}
+
+
+{% block content %}
+
+    <!-- Conversation Header -->
+
+    <section class="conversation-header">
+
+        <div class="header-main">
+
+            <a href="{% url 'dashboard' %}" class="back-link">
+
+                <span class="material-symbols-rounded">
+                    arrow_back
+                </span>
+
+                Back to Conversations
+
+            </a>
+
+
+            <div class="page-eyebrow">
+
+                <span class="material-symbols-rounded">
+                    forum
+                </span>
+
+                SUPPORT CONVERSATION
+
+            </div>
+
+
+            <h1 class="conversation-title">
+                Conversation #{{ conversation.id }}
+            </h1>
+
+
+            <div class="conversation-meta">
+
+                <span class="conversation-meta-item">
+                    <span class="material-symbols-rounded">person</span>
+                    {{ conversation.user.first_name }} {{ conversation.user.last_name }}
+                </span>
+
+                <span class="meta-separator">·</span>
+
+                <span class="conversation-meta-item">
+                    <span class="material-symbols-rounded">receipt_long</span>
+                    Order #{{ conversation.order.id }}
+                </span>
+
+                <span class="meta-separator">·</span>
+
+                <span class="conversation-meta-item">
+                    <span class="material-symbols-rounded">inventory_2</span>
+                    {{ conversation.order.product_name }}
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <div class="conversation-id">
+            CONVERSATION #{{ conversation.id }}
+        </div>
+
+    </section>
+
+
+    <!-- Two Column Layout -->
+
+    <section class="conversation-grid">
+
 
         <!-- Left: Chat Transcript -->
-        <div class="col-md-6" style="max-height: calc(100vh - 150px);">
-          <div class="card h-100">
-            <div class="card-header fw-semibold" style="font-size:13px;">
-              Chat Transcript
-            </div>
-            <div class="card-body overflow-auto d-flex flex-column gap-3" id="chat-transcript">
 
-              {% for msg in messages %}
-              {% if msg.role == "user" %}
-                <!-- Customer message -->
-              <div>
-                <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">{{ conversation.user.first_name }}</div>
-                <div class="bg-light rounded p-2 px-3" style="font-size:13px;max-width:85%;">
-                  {{ msg.content }}
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <div class="panel-heading">
+
+                    <div class="panel-icon">
+                        <span class="material-symbols-rounded">
+                            chat
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="panel-title">
+                            Chat Transcript
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Customer and AI agent messages
+                        </div>
+                    </div>
+
                 </div>
-              </div>
-              {% else %}
-              <!-- Agent message -->
-              <div class="text-end">
-                <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">Mira (AI Agent)</div>
-                <div class="rounded p-2 px-3 d-inline-block text-start" 
-                     style="font-size:13px;max-width:85%;background:#ede9fe;color:#3C3489;">
-                  {{ msg.content }}
+
+                <div class="panel-count" id="message-count">
+                    {{ messages|length }}
                 </div>
-              </div>
-              {% endif %}
-            {% endfor %}
-
-              
-
-              
 
             </div>
-          </div>
+
+
+            <div class="panel-body" id="chat-transcript">
+
+                <div class="chat-messages" id="chat-messages">
+
+                    {% for msg in messages %}
+
+                        {% if msg.role == "user" %}
+
+                            <!-- Customer Message -->
+
+                            <div class="message-row user">
+
+                                <div class="message-avatar">
+                                    {{ conversation.user.first_name|default:conversation.user.username|slice:":1"|upper }}
+                                </div>
+
+                                <div class="message-content">
+
+                                    <div class="message-sender">
+                                        {{ conversation.user.first_name|default:conversation.user.username }}
+                                    </div>
+
+                                    <div class="message-bubble">
+                                        {{ msg.content }}
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <!-- Agent Message -->
+
+                            <div class="message-row assistant">
+
+                                <div class="message-content">
+
+                                    <div class="message-sender">
+                                        Mira (AI Agent)
+                                    </div>
+
+                                    <div class="message-bubble">
+                                        {{ msg.content }}
+                                    </div>
+
+                                </div>
+
+                                <div class="message-avatar">
+                                    M
+                                </div>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% empty %}
+
+                        <div class="chat-empty">
+                            <span class="material-symbols-rounded">
+                                chat_bubble_outline
+                            </span>
+
+                            <p>No messages in this conversation yet.</p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
         </div>
+
 
         <!-- Right: Agent Activity -->
-        <div class="col-md-6" style="max-height: calc(100vh - 150px);">
-          <div class="card h-100">
-            <div class="card-header d-flex align-items-center gap-2" style="font-size:13px;">
-              <div style="width:8px;height:8px;border-radius:50%;background:#1D9E75;"></div>
-              <span class="fw-semibold">Agent Activity</span>
-            </div>
-            <div class="card-body overflow-auto" id="agent-activity">
 
-              <!-- Log entry -->
-               {% for log in agentlogs %}
-              <div>
-                <div class="d-flex align-items-center gap-2 mb-1">
-                {% if log.event_type == "tool_call" %}
-                  <span class="badge bg-primary mb-1" style="font-size:10px;">tool_call</span>
-                {% elif log.event_type == "tool_result" %}
-                  <span class="badge bg-secondary mb-1" style="font-size:10px;">tool_result</span>
-                {% elif log.event_type == "manager" %}
-                  <span class="badge bg-warning text-dark mb-1" style="font-size:10px;">manager</span>
-                {% elif log.event_type == "risk" %}
-                    <span class="badge bg-danger mb-1" style="font-size:10px;">risk</span>
-                {% else %}
-                    <span class="badge bg-success mb-1" style="font-size:10px;">final</span>
-                {% endif %}
-                  <span class="text-muted" style="font-size:11px;">{{ log.created_at | date:"h:i A" }}</span>
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <div class="panel-heading">
+
+                    <div class="panel-icon">
+                        <span class="material-symbols-rounded">
+                            account_tree
+                        </span>
+                    </div>
+
+                    <div>
+                        <div class="panel-title">
+                            Agent Activity
+                        </div>
+
+                        <div class="panel-subtitle">
+                            Execution events, tools and model activity
+                        </div>
+                    </div>
+
                 </div>
-                <p class="mb-0 text-muted" style="font-size:12px;">{{ log.message }}</p>
-              </div>
 
-              {% endfor %}
 
-              
+                <div class="panel-header-actions">
+
+                    <div class="connection-status" id="connection-status">
+
+                        <span class="connection-dot"></span>
+
+                        <span id="connection-label">
+                            Connecting
+                        </span>
+
+                    </div>
+
+                    <div class="panel-count" id="activity-count">
+                        {{ agentlogs|length }}
+                    </div>
+
+                </div>
+
             </div>
-          </div>
+
+
+            <div class="panel-body" id="agent-activity">
+
+                <div class="activity-list" id="activity-list">
+
+                    {% for log in agentlogs %}
+
+                        <article class="activity-entry">
+
+                            <div class="activity-entry-header">
+
+                                <span class="activity-type type-default">
+                                    <span class="material-symbols-rounded">
+                                        data_object
+                                    </span>
+                                    {{ log.event_type }}
+                                </span>
+
+                                <span class="activity-time">
+                                    {{ log.created_at|date:"h:i A" }}
+                                </span>
+
+                            </div>
+
+
+                            <!--
+                                The message is stored in a data attribute.
+                                Django autoescaping protects the attribute.
+                                JavaScript parses and renders it safely.
+                            -->
+
+                            <div
+                                class="activity-payload"
+                                data-log-message="{{ log.message }}"
+                            ></div>
+
+                        </article>
+
+                    {% empty %}
+
+                        <div class="chat-empty" id="activity-empty">
+                            <span class="material-symbols-rounded">
+                                monitoring
+                            </span>
+
+                            <p>No agent activity recorded yet.</p>
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
         </div>
 
-      </div>
 
-  <script>
+    </section>
 
-    function appendMessage(role, name, message){
-      const chatTranscript = document.getElementById("chat-transcript");
+{% endblock %}
 
-      if(role == "user"){
-        chatTranscript.insertAdjacentHTML("beforeend", `
-          <div>
-              <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">${name}</div>
-              <div class="bg-light rounded p-2 px-3" style="font-size:13px;max-width:85%;">
-              ${message}
-              </div>
-          </div>
-        `);
-      } else{
-        chatTranscript.insertAdjacentHTML("beforeend", `
-          <div class="text-end">
-              <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">${name} (AI Agent)</div>
-              <div class="rounded p-2 px-3 d-inline-block text-start" 
-                    style="font-size:13px;max-width:85%;background:#ede9fe;color:#3C3489;">
-                    ${message}
-              </div>
-          </div>
-        `);
-      }
 
-      chatTranscript.scrollTop = chatTranscript.scrollHeight;
-    }
+{% block extra_js %}
 
-    function showSpinner(){
-      document.getElementById("agent-activity").insertAdjacentHTML("beforeend", 
-        `<div class="spinner-border spinner-border-sm" id="agent-spinner" role="status"></div>`
-      );
-      agentActivity.scrollTop = agentActivity.scrollHeight;
-    }
+<script>
 
-    function hideSpinner(){
-      document.getElementById("agent-spinner")?.remove();
-    }
+(function () {
 
-    function appendLog(type, message){
-      const agentActivity = document.getElementById("agent-activity");
-      const time = new Date().toLocaleTimeString([],  {hour: '2-digit', minute: '2-digit', hour12: true});
+    "use strict";
 
-      const badgeColors = {
-        "tool_call": "bg-primary",
-        "tool_result": "bg-secondary",
-        "manager": "bg-warning text-dark",
-        "risk": "bg-danger",
-        "final": "bg-success"
-      }
+    /* =====================================================
+       DOM REFERENCES
+    ===================================================== */
 
-      const badgeColor = badgeColors[type] || bg-secondary; // badgeColors["manager"]
+    const chatTranscript = document.getElementById("chat-transcript");
+    const chatMessages = document.getElementById("chat-messages");
 
-      agentActivity.insertAdjacentHTML("beforeend", `
-        <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-              <span class="badge ${badgeColor}" style="font-size:10px;">${type}</span>
-              <span class="text-muted" style="font-size:11px;">${time}</span>
-            </div>
-            <p class="mb-0 text-muted" style="font-size:12px;">${message}</p>
-        </div>
-      `);
+    const agentActivity = document.getElementById("agent-activity");
+    const activityList = document.getElementById("activity-list");
 
-      agentActivity.scrollTop = agentActivity.scrollHeight;
-    }
+    const messageCount = document.getElementById("message-count");
+    const activityCount = document.getElementById("activity-count");
+
+    const connectionStatus = document.getElementById("connection-status");
+    const connectionLabel = document.getElementById("connection-label");
+
 
     const conversationId = {{ conversation.id }};
-    const source = new EventSource(`/support/dashboard/stream/${conversationId}/`); // establishing SSE connection
 
-    source.onmessage = (e) => {
-      const event = JSON.parse(e.data);
 
-      if(event.type == "done"){
-        hideSpinner();
-        return;
-      }
+    /* =====================================================
+       HELPERS
+    ===================================================== */
 
-      hideSpinner();
-      
-      if(event.type == "user_message"){
-        appendMessage("user", event.name, event.message);
-        // append the message to chat transcript
-      } else if(event.type == "final"){
-        appendLog(event.type, event.message);
-        appendMessage("assistant", "Mira", event.message);
-        // append the message to transcript
-      }else{
-        appendLog(event.type, event.message);
-      }
-      
+    function scrollToBottom(element) {
 
-      if(event.type !== "final"){
-        showSpinner();
-      };
+        if (!element) return;
 
-      source.onerror = () => {
-        console.log("SSE connection closed.");
-        source.close();
-      }
+        element.scrollTop = element.scrollHeight;
+
     }
 
 
-    document.addEventListener("DOMContentLoaded", function(){
-      const chatTranscript = document.getElementById("chat-transcript");
-      const agentActivity = document.getElementById("agent-activity");
-      
-      if(chatTranscript){
-        chatTranscript.scrollTop = chatTranscript.scrollHeight;
-      }
-      if(agentActivity){
-        agentActivity.scrollTop = agentActivity.scrollHeight;
-      }
-    })
-  </script>
+    function updateCount(element, count) {
+
+        if (!element) return;
+
+        element.textContent = String(count);
+
+    }
+
+
+    function setConnectionStatus(connected, label) {
+
+        if (!connectionStatus || !connectionLabel) return;
+
+        connectionStatus.classList.toggle("disconnected", !connected);
+
+        connectionLabel.textContent = label;
+
+    }
+
+
+    function createElement(tag, className, text) {
+
+        const element = document.createElement(tag);
+
+        if (className) {
+            element.className = className;
+        }
+
+        if (text !== undefined && text !== null) {
+            element.textContent = String(text);
+        }
+
+        return element;
+
+    }
+
+
+    /* =====================================================
+       SAFE JSON PARSING
+    ===================================================== */
+
+    function parseJSON(value) {
+
+        if (typeof value !== "string") {
+            return {
+                isJSON: false,
+                value: value
+            };
+        }
+
+        const trimmed = value.trim();
+
+        if (!trimmed) {
+            return {
+                isJSON: false,
+                value: value
+            };
+        }
+
+        try {
+
+            const parsed = JSON.parse(trimmed);
+
+            if (parsed !== null && typeof parsed === "object") {
+                return {
+                    isJSON: true,
+                    value: parsed
+                };
+            }
+
+            return {
+                isJSON: false,
+                value: value
+            };
+
+        } catch (error) {
+
+            return {
+                isJSON: false,
+                value: value
+            };
+
+        }
+
+    }
+
+
+    /* =====================================================
+       JSON VALUE RENDERER
+    ===================================================== */
+
+    function renderJSONValue(value, key) {
+
+        const wrapper = document.createElement("div");
+        wrapper.className = "json-property";
+
+        const keyElement = createElement(
+            "div",
+            "json-key",
+            key
+        );
+
+        const valueElement = document.createElement("div");
+        valueElement.className = "json-value";
+
+        wrapper.appendChild(keyElement);
+
+
+        // Null
+
+        if (value === null) {
+
+            valueElement.classList.add("json-null");
+            valueElement.textContent = "null";
+
+        }
+
+        // String
+
+        else if (typeof value === "string") {
+
+            valueElement.classList.add("json-string");
+            valueElement.textContent = value;
+
+        }
+
+        // Number
+
+        else if (typeof value === "number") {
+
+            valueElement.classList.add("json-number");
+            valueElement.textContent = String(value);
+
+        }
+
+        // Boolean
+
+        else if (typeof value === "boolean") {
+
+            valueElement.classList.add("json-boolean");
+            valueElement.textContent = String(value);
+
+        }
+
+        // Object / Array
+
+        else if (typeof value === "object") {
+
+            const isArray = Array.isArray(value);
+
+            const keys = isArray
+                ? value.map((_, index) => index)
+                : Object.keys(value);
+
+            const nested = document.createElement("details");
+            nested.className = "json-nested";
+
+            // Open the first level automatically.
+            // Deeply nested content stays collapsed.
+
+            const summary = document.createElement("summary");
+
+            const summaryLabel = createElement(
+                "span",
+                "",
+                isArray
+                    ? `Array (${value.length} items)`
+                    : `Object (${keys.length} properties)`
+            );
+
+            summary.appendChild(summaryLabel);
+            nested.appendChild(summary);
+
+
+            const nestedContent = document.createElement("div");
+            nestedContent.className = "json-nested-content";
+
+            keys.forEach(function (itemKey) {
+
+                const childValue = value[itemKey];
+
+                const child = renderJSONValue(
+                    childValue,
+                    String(itemKey)
+                );
+
+                nestedContent.appendChild(child);
+
+            });
+
+
+            nested.appendChild(nestedContent);
+
+            valueElement.appendChild(nested);
+
+        }
+
+        wrapper.appendChild(valueElement);
+
+        return wrapper;
+
+    }
+
+
+    /* =====================================================
+       STRUCTURED JSON VIEWER
+    ===================================================== */
+
+    function renderStructuredJSON(container, data) {
+
+        container.replaceChildren();
+
+        const viewer = document.createElement("div");
+        viewer.className = "json-viewer";
+
+
+        // Event name
+
+        if (
+            data &&
+            typeof data === "object" &&
+            !Array.isArray(data) &&
+            data.event
+        ) {
+
+            const eventHeader = document.createElement("div");
+            eventHeader.className = "json-event-header";
+
+            const eventName = createElement(
+                "span",
+                "json-event-name",
+                data.event
+            );
+
+            const eventLabel = createElement(
+                "span",
+                "json-event-label",
+                "JSON EVENT"
+            );
+
+            eventHeader.appendChild(eventName);
+            eventHeader.appendChild(eventLabel);
+
+            viewer.appendChild(eventHeader);
+
+        }
+
+
+        // Structured properties
+
+        const tree = document.createElement("div");
+        tree.className = "json-tree";
+
+
+        if (data && typeof data === "object") {
+
+            if (Array.isArray(data)) {
+
+                data.forEach(function (value, index) {
+
+                    tree.appendChild(
+                        renderJSONValue(value, String(index))
+                    );
+
+                });
+
+            } else {
+
+                Object.keys(data).forEach(function (key) {
+
+                    tree.appendChild(
+                        renderJSONValue(data[key], key)
+                    );
+
+                });
+
+            }
+
+        } else {
+
+            tree.appendChild(
+                renderJSONValue(data, "value")
+            );
+
+        }
+
+
+        viewer.appendChild(tree);
+
+
+        // Raw JSON toggle
+
+        const rawButton = createElement(
+            "button",
+            "json-raw-toggle",
+            "View Raw JSON"
+        );
+
+        rawButton.type = "button";
+
+        const rawContent = createElement(
+            "pre",
+            "json-raw",
+            JSON.stringify(data, null, 2)
+        );
+
+        rawButton.addEventListener("click", function () {
+
+            const visible = rawContent.classList.toggle("visible");
+
+            rawButton.textContent = visible
+                ? "Hide Raw JSON"
+                : "View Raw JSON";
+
+        });
+
+
+        viewer.appendChild(rawButton);
+        viewer.appendChild(rawContent);
+
+        container.appendChild(viewer);
+
+    }
+
+
+    /* =====================================================
+       ACTIVITY TYPE
+    ===================================================== */
+
+    function getActivityType(type, isJSON) {
+
+        const knownTypes = {
+            "tool_call": {
+                className: "type-tool_call",
+                icon: "build"
+            },
+
+            "tool_result": {
+                className: "type-tool_result",
+                icon: "check_circle"
+            },
+
+            "manager": {
+                className: "type-manager",
+                icon: "support_agent"
+            },
+
+            "risk": {
+                className: "type-risk",
+                icon: "warning"
+            },
+
+            "final": {
+                className: "type-final",
+                icon: "task_alt"
+            }
+        };
+
+
+        if (knownTypes[type]) {
+            return knownTypes[type];
+        }
+
+
+        if (isJSON) {
+
+            return {
+                className: "type-json",
+                icon: "data_object"
+            };
+
+        }
+
+
+        return {
+            className: "type-default",
+            icon: "info"
+        };
+
+    }
+
+
+    /* =====================================================
+       RENDER ACTIVITY LOG
+    ===================================================== */
+
+    function renderActivityLog(type, message, time, options = {}) {
+
+        if (!activityList) return;
+
+
+        const parsed = parseJSON(message);
+
+        const isJSON = parsed.isJSON;
+
+        const activityType = getActivityType(type, isJSON);
+
+
+        const entry = document.createElement("article");
+        entry.className = "activity-entry";
+
+
+        // Header
+
+        const header = document.createElement("div");
+        header.className = "activity-entry-header";
+
+
+        const badge = document.createElement("span");
+
+        badge.className = `activity-type ${activityType.className}`;
+
+
+        const badgeIcon = createElement(
+            "span",
+            "material-symbols-rounded",
+            activityType.icon
+        );
+
+
+        const badgeText = document.createElement("span");
+
+        badgeText.textContent = type || "event";
+
+
+        badge.appendChild(badgeIcon);
+        badge.appendChild(badgeText);
+
+
+        const timeElement = createElement(
+            "span",
+            "activity-time",
+            time || new Date().toLocaleTimeString(
+                [],
+                {
+                    hour: "2-digit",
+                    minute: "2-digit",
+                    hour12: true
+                }
+            )
+        );
+
+
+        header.appendChild(badge);
+        header.appendChild(timeElement);
+
+
+        // Payload
+
+        const payload = document.createElement("div");
+        payload.className = "activity-payload";
+
+
+        if (isJSON) {
+
+            renderStructuredJSON(payload, parsed.value);
+
+        } else {
+
+            payload.appendChild(
+                createElement(
+                    "p",
+                    "activity-message",
+                    message
+                )
+            );
+
+        }
+
+
+        entry.appendChild(header);
+        entry.appendChild(payload);
+
+
+        // Remove empty state if present
+
+        const emptyState = document.getElementById("activity-empty");
+
+        if (emptyState) {
+            emptyState.remove();
+        }
+
+
+        // Append or prepend
+
+        if (options.prepend) {
+            activityList.prepend(entry);
+        } else {
+            activityList.appendChild(entry);
+        }
+
+
+        updateCount(
+            activityCount,
+            activityList.querySelectorAll(".activity-entry").length
+        );
+
+
+        scrollToBottom(agentActivity);
+
+    }
+
+
+    /* =====================================================
+       RENDER EXISTING LOGS
+    ===================================================== */
+
+    document.querySelectorAll("[data-log-message]").forEach(function (element) {
+
+        const message = element.getAttribute("data-log-message");
+
+        const entry = element.closest(".activity-entry");
+
+        const badge = entry
+            ? entry.querySelector(".activity-type")
+            : null;
+
+        const type = badge
+            ? badge.textContent.trim()
+            : "event";
+
+
+        const parsed = parseJSON(message);
+
+        const activityType = getActivityType(type, parsed.isJSON);
+
+
+        if (badge) {
+
+            badge.className = `activity-type ${activityType.className}`;
+
+            badge.replaceChildren(
+                createElement(
+                    "span",
+                    "material-symbols-rounded",
+                    activityType.icon
+                ),
+                document.createTextNode(type)
+            );
+
+        }
+
+
+        if (parsed.isJSON) {
+
+            renderStructuredJSON(element, parsed.value);
+
+        } else {
+
+            element.appendChild(
+                createElement(
+                    "p",
+                    "activity-message",
+                    message
+                )
+            );
+
+        }
+
+    });
+
+
+    /* =====================================================
+       CHAT MESSAGE RENDERER
+    ===================================================== */
+
+    function appendMessage(role, name, message) {
+
+        if (!chatMessages) return;
+
+
+        const isUser = role === "user";
+
+
+        // Remove empty state
+
+        const emptyState = chatMessages.querySelector(".chat-empty");
+
+        if (emptyState) {
+            emptyState.remove();
+        }
+
+
+        const row = document.createElement("div");
+
+        row.className = isUser
+            ? "message-row user"
+            : "message-row assistant";
+
+
+        const content = document.createElement("div");
+        content.className = "message-content";
+
+
+        const sender = createElement(
+            "div",
+            "message-sender",
+            isUser ? name : `${name} (AI Agent)`
+        );
+
+
+        const bubble = createElement(
+            "div",
+            "message-bubble",
+            message
+        );
+
+
+        content.appendChild(sender);
+        content.appendChild(bubble);
+
+
+        const avatar = createElement(
+            "div",
+            "message-avatar",
+            isUser
+                ? (name || "U").trim().charAt(0).toUpperCase()
+                : "M"
+        );
+
+
+        if (isUser) {
+
+            row.appendChild(avatar);
+            row.appendChild(content);
+
+        } else {
+
+            row.appendChild(content);
+            row.appendChild(avatar);
+
+        }
+
+
+        chatMessages.appendChild(row);
+
+
+        updateCount(
+            messageCount,
+            chatMessages.querySelectorAll(".message-row").length
+        );
+
+
+        scrollToBottom(chatTranscript);
+
+    }
+
+
+    /* =====================================================
+       SPINNER
+    ===================================================== */
+
+    function showSpinner() {
+
+        if (!activityList) return;
+
+        if (document.getElementById("agent-spinner")) return;
+
+
+        const spinner = document.createElement("div");
+
+        spinner.className = "activity-spinner";
+        spinner.id = "agent-spinner";
+
+
+        const dots = document.createElement("div");
+        dots.className = "spinner-dots";
+
+
+        for (let i = 0; i < 3; i++) {
+
+            dots.appendChild(
+                document.createElement("span")
+            );
+
+        }
+
+
+        const label = createElement(
+            "span",
+            "",
+            "Mira is processing..."
+        );
+
+
+        spinner.appendChild(dots);
+        spinner.appendChild(label);
+
+        activityList.appendChild(spinner);
+
+        scrollToBottom(agentActivity);
+
+    }
+
+
+    function hideSpinner() {
+
+        const spinner = document.getElementById("agent-spinner");
+
+        if (spinner) {
+            spinner.remove();
+        }
+
+    }
+
+
+    /* =====================================================
+       SERVER-SENT EVENTS
+    ===================================================== */
+
+    const streamURL = `/support/dashboard/stream/${conversationId}/`;
+
+    const source = new EventSource(streamURL);
+
+
+    source.onopen = function () {
+
+        setConnectionStatus(true, "Live");
+
+    };
+
+
+    source.onmessage = function (e) {
+
+        let event;
+
+        try {
+
+            event = JSON.parse(e.data);
+
+        } catch (error) {
+
+            console.error("Invalid SSE event:", error);
+
+            return;
+
+        }
+
+
+        if (!event || !event.type) {
+            return;
+        }
+
+
+        // Agent completed
+
+        if (event.type === "done") {
+
+            hideSpinner();
+
+            return;
+
+        }
+
+
+        // Customer message
+
+        if (event.type === "user_message") {
+
+            hideSpinner();
+
+            appendMessage(
+                "user",
+                event.name || "Customer",
+                event.message ?? ""
+            );
+
+            showSpinner();
+
+            return;
+
+        }
+
+
+        // Final agent response
+
+        if (event.type === "final") {
+
+            hideSpinner();
+
+
+            renderActivityLog(
+                event.type,
+                event.message ?? "",
+                null
+            );
+
+
+            appendMessage(
+                "assistant",
+                "Mira",
+                event.message ?? ""
+            );
+
+            return;
+
+        }
+
+
+        // Tool calls, results, manager, risk and other events
+
+        renderActivityLog(
+            event.type,
+            event.message ?? event.data ?? "",
+            null
+        );
+
+
+        showSpinner();
+
+    };
+
+
+    source.onerror = function () {
+
+        console.log("SSE connection interrupted.");
+
+        hideSpinner();
+
+        setConnectionStatus(false, "Disconnected");
+
+        source.close();
+
+    };
+
+
+    /* =====================================================
+       INITIAL SCROLL
+    ===================================================== */
+
+    function initializePage() {
+
+        scrollToBottom(chatTranscript);
+
+        scrollToBottom(agentActivity);
+
+    }
+
+
+    initializePage();
+
+
+    /* =====================================================
+       CLEANUP
+    ===================================================== */
+
+    window.addEventListener("beforeunload", function () {
+
+        source.close();
+
+    });
+
+
+})();
+
+</script>
+
 {% endblock %}
