@@ -16,6 +16,14 @@ class Conversation(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
+    @property
+    def manager_involved(self):
+        return self.agentlogs.filter(event_type=AgentLogEventType.MANAGER).exists()
+
+    @property
+    def risk_assessed(self):
+        return self.agentlogs.filter(event_type=AgentLogEventType.RISK).exists()
+    
     def __str__(self):
         return f"Conversation #{self.id} - {self.user.username} / Order #{self.order.tracking_number}"
 
