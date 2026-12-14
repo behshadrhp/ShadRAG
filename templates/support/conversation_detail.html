@@ -31,7 +31,7 @@
               {% else %}
               <!-- Agent message -->
               <div class="text-end">
-                <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">Maya (AI Agent)</div>
+                <div style="font-size:11px;color:#adb5bd;margin-bottom:3px;">Mira (AI Agent)</div>
                 <div class="rounded p-2 px-3 d-inline-block text-start" 
                      style="font-size:13px;max-width:85%;background:#ede9fe;color:#3C3489;">
                   {{ msg.content }}
@@ -171,7 +171,7 @@
         // append the message to chat transcript
       } else if(event.type == "final"){
         appendLog(event.type, event.message);
-        appendMessage("assistant", "Maya", event.message);
+        appendMessage("assistant", "Mira", event.message);
         // append the message to transcript
       }else{
         appendLog(event.type, event.message);

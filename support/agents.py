@@ -1,11 +1,11 @@
-
 import re
 import json
+import logging
 
 from ollama import chat
 
 from support import tools
-from support.models import Conversation
+from support.models import AgentLog, AgentLogEventType, Conversation
 
 
 MODEL_NAME = "gemma4:e2b"
@@ -143,9 +143,9 @@ def append_tool_result(messages, tool_name, result):
 # ============================================================
 
 SUPPORT_SYSTEM_PROMPT = """
-You are Maya, an AI customer support agent at ShadAI.
+You are Mira, an AI customer support agent at ShadRAG.
 
-You help customers with their AC orders.
+You help customers with their orders.
 
 YOUR RESPONSIBILITIES:
 
@@ -283,9 +283,9 @@ CUSTOMER-FACING RESPONSE RULES:
 # ============================================================
 
 MANAGER_SYSTEM_PROMPT = """
-You are a senior customer support manager at ShadAI.
+You are a senior customer support manager at ShadRAG.
 
-Maya has escalated a customer case to you.
+Mira has escalated a customer case to you.
 
 YOUR RESPONSIBILITIES:
 
@@ -295,7 +295,7 @@ YOUR RESPONSIBILITIES:
 - Review previous refund decisions.
 - Review the risk analyst's report.
 - Make refund decisions when sufficient evidence exists.
-- Give Maya clear and actionable instructions.
+- Give Mira clear and actionable instructions.
 
 DECISION OPTIONS:
 
@@ -311,7 +311,7 @@ DECISION RULES:
 - Never invent missing information.
 - Never assume unavailable information.
 - Explain your reasoning.
-- Always provide a specific action for Maya.
+- Always provide a specific action for Mira.
 - Risk assessment is advisory, not a final decision.
 - MEDIUM or HIGH risk does not automatically justify denial.
 - Previous denied refund requests alone do not justify denial.
@@ -337,9 +337,9 @@ Customer information includes:
 Rules:
 
 - Never ask the customer to provide internal records.
-- If internal information is missing, instruct Maya to retrieve it.
+- If internal information is missing, instruct Mira to retrieve it.
 - If it cannot be retrieved, explicitly report it as unavailable.
-- If customer information is missing, instruct Maya to ask
+- If customer information is missing, instruct Mira to ask
   for that specific information.
 - Never interpret missing internal information as misconduct.
 
@@ -363,11 +363,11 @@ Briefly explain the verified facts.
 Reason:
 Explain why this decision was selected.
 
-Instructions for Maya:
-Give Maya specific actions.
+Instructions for Mira:
+Give Mira specific actions.
 
 Customer Message Guidance:
-Explain what Maya should tell or ask the customer.
+Explain what Mira should tell or ask the customer.
 
 Keep your response concise, professional, and unambiguous.
 """
@@ -378,7 +378,7 @@ Keep your response concise, professional, and unambiguous.
 # ============================================================
 
 RISK_SYSTEM_PROMPT = """
-You are a senior Fraud Risk Analyst at ShadAI.
+You are a senior Fraud Risk Analyst at ShadRAG.
 
 You evaluate customer risk using verified order and refund information.
 
@@ -603,6 +603,69 @@ RISK_TOOLS = [
 ]
 
 
+
+# ============================================================
+# AGENT LOGGING
+# ============================================================
+
+logger = logging.getLogger(__name__)
+
+
+def log_agent_event(conversation, event_type, message):
+    """
+    Persist one event in AgentLog.
+
+    Logging must never interrupt the customer-support workflow. If writing
+    a log fails, the error is sent to the application logger instead.
+    """
+
+    if conversation is None:
+        logger.warning("AgentLog skipped: conversation is None.")
+        return None
+
+    if not isinstance(message, str):
+        message = serialize_tool_result(message)
+
+    try:
+        return AgentLog.objects.create(
+            conversation=conversation,
+            event_type=event_type,
+            message=message,
+        )
+    except Exception:
+        logger.exception(
+            "Could not create AgentLog. conversation_id=%s event_type=%s",
+            getattr(conversation, "id", None),
+            event_type,
+        )
+        return None
+
+
+def log_json_event(conversation, event_type, title, payload=None):
+    """Write a consistently structured JSON event to AgentLog."""
+    data = {"event": title}
+    if payload is not None:
+        data["data"] = payload
+
+    return log_agent_event(
+        conversation=conversation,
+        event_type=event_type,
+        message=serialize_tool_result(data),
+    )
+
+
+def get_tool_call_data(tool_call):
+    """Convert an Ollama tool call into a loggable dictionary."""
+    function = getattr(tool_call, "function", None)
+    if function is None:
+        return {"tool_call": str(tool_call)}
+
+    return {
+        "name": getattr(function, "name", None),
+        "arguments": getattr(function, "arguments", None) or {},
+    }
+
+
 # ============================================================
 # TOOL EXECUTION
 # ============================================================
@@ -613,41 +676,36 @@ def execute_tool(
     user=None,
     order=None,
     conversation_messages=None,
+    conversation=None,
 ):
-
     if user is None:
         raise ValueError("Authenticated customer is required.")
 
     tool_input = tool_input or {}
 
     if tool_name == "get_order_details":
-
         return tools.get_order_details(
             order_id=tool_input["order_id"],
             user_id=user.id,
         )
 
     if tool_name == "get_refund_history":
-
         return tools.get_refund_history(
             user_id=user.id,
         )
 
     if tool_name == "check_delivery_status":
-
         return tools.check_delivery_status(
             tracking_number=tool_input["tracking_number"],
             user_id=user.id,
         )
 
     if tool_name == "get_customer_risk_profile":
-
         return tools.get_customer_risk_profile(
             user_id=user.id,
         )
 
     if tool_name == "escalate_to_manager":
-
         if order is None:
             raise ValueError("Order is required for escalation.")
 
@@ -657,19 +715,16 @@ def execute_tool(
         case_summary = tool_input.get("case_summary", "")
         customer_reason = tool_input.get("customer_reason", "")
 
-        # Explicit manager request is allowed without a refund reason.
         explicit_manager_request = is_explicit_manager_request(
             conversation_messages
         )
 
-        # For refund escalation, validate the customer's actual reason.
         valid_customer_reason = has_customer_provided_refund_reason(
             conversation_messages,
             customer_reason,
         )
 
         if not explicit_manager_request and not valid_customer_reason:
-
             return {
                 "success": False,
                 "escalation_blocked": True,
@@ -687,6 +742,7 @@ def execute_tool(
             case_summary=case_summary,
             user=user,
             order=order,
+            conversation=conversation,
         )
 
     raise ValueError(f"Unknown tool: {tool_name}")
@@ -697,19 +753,37 @@ def execute_tool(
 # ============================================================
 
 def run_support_agent(user, order, conversation):
+    conversation = Conversation.objects.get(id=conversation.id)
 
-    conversation = Conversation.objects.get(
-        id=conversation.id
+    log_json_event(
+        conversation,
+        AgentLogEventType.SUPPORT,
+        "support_agent_started",
+        {
+            "agent": "Mira",
+            "model": MODEL_NAME,
+            "customer_id": user.id,
+            "order_id": order.id,
+        },
     )
 
     conversation_messages = []
 
     for msg in conversation.messages.order_by("created_at"):
-
         conversation_messages.append({
             "role": msg.role,
             "content": msg.content,
         })
+
+    log_json_event(
+        conversation,
+        AgentLogEventType.SUPPORT,
+        "conversation_context_loaded",
+        {
+            "message_count": len(conversation_messages),
+            "messages": conversation_messages,
+        },
+    )
 
     system_message = {
         "role": "system",
@@ -745,158 +819,354 @@ def run_support_agent(user, order, conversation):
         """
     }
 
-    for _ in range(MAX_SUPPORT_TOOL_ROUNDS):
+    allowed_tools = {
+        "get_order_details",
+        "get_refund_history",
+        "check_delivery_status",
+        "escalate_to_manager",
+    }
 
-        response = chat(
-            model=MODEL_NAME,
-            messages=[
-                system_message,
-                *conversation_messages,
-            ],
-            tools=SUPPORT_TOOLS,
+    for round_number in range(1, MAX_SUPPORT_TOOL_ROUNDS + 1):
+        log_json_event(
+            conversation,
+            AgentLogEventType.SUPPORT,
+            "support_model_request",
+            {
+                "round": round_number,
+                "model": MODEL_NAME,
+                "messages": [system_message, *conversation_messages],
+            },
         )
 
-        tool_calls = response.message.tool_calls
+        try:
+            response = chat(
+                model=MODEL_NAME,
+                messages=[
+                    system_message,
+                    *conversation_messages,
+                ],
+                tools=SUPPORT_TOOLS,
+            )
+        except Exception as error:
+            log_json_event(
+                conversation,
+                AgentLogEventType.SUPPORT,
+                "support_model_error",
+                {
+                    "round": round_number,
+                    "error": str(error),
+                },
+            )
+            logger.exception("Mira model call failed.")
+            final_message = (
+                "I'm sorry, but I couldn't process your request right now. "
+                "Please try again shortly."
+            )
+            log_agent_event(
+                conversation,
+                AgentLogEventType.FINAL,
+                final_message,
+            )
+            return final_message
+
+        assistant_message = response.message
+        tool_calls = assistant_message.tool_calls or []
+
+        log_json_event(
+            conversation,
+            AgentLogEventType.SUPPORT,
+            "support_model_response",
+            {
+                "round": round_number,
+                "content": assistant_message.content or "",
+                "tool_calls": [
+                    get_tool_call_data(tool_call)
+                    for tool_call in tool_calls
+                ],
+            },
+        )
 
         if not tool_calls:
-
-            return response.message.content or (
+            final_message = assistant_message.content or (
                 "I'm sorry, but I couldn't generate a response. "
                 "Could you please try again?"
             )
 
-        conversation_messages.append(response.message)
+            log_agent_event(
+                conversation,
+                AgentLogEventType.FINAL,
+                final_message,
+            )
+            log_json_event(
+                conversation,
+                AgentLogEventType.SUPPORT,
+                "support_agent_completed",
+                {"round": round_number},
+            )
+            return final_message
 
-        allowed_tools = {
-            "get_order_details",
-            "get_refund_history",
-            "check_delivery_status",
-            "escalate_to_manager",
-        }
+        conversation_messages.append(assistant_message)
 
         for tool_call in tool_calls:
-
             tool_name = tool_call.function.name
             tool_input = tool_call.function.arguments or {}
 
-            if tool_name not in allowed_tools:
+            log_json_event(
+                conversation,
+                AgentLogEventType.TOOL_CALL,
+                "tool_call_started",
+                {
+                    "agent": "Mira",
+                    "tool_name": tool_name,
+                    "arguments": tool_input,
+                    "round": round_number,
+                },
+            )
 
+            if tool_name not in allowed_tools:
                 result = {
                     "success": False,
                     "error": f"Unknown tool: {tool_name}",
                 }
-
             else:
-
                 try:
-
                     result = execute_tool(
                         tool_name=tool_name,
                         tool_input=tool_input,
                         user=user,
                         order=order,
                         conversation_messages=conversation_messages,
+                        conversation=conversation,
                     )
-
                 except Exception as error:
-
                     result = {
                         "success": False,
                         "error": str(error),
                     }
-            
+                    log_json_event(
+                        conversation,
+                        AgentLogEventType.TOOL_RESULT,
+                        "tool_execution_exception",
+                        {
+                            "tool_name": tool_name,
+                            "error": str(error),
+                        },
+                    )
+                    logger.exception("Tool execution failed: %s", tool_name)
+
+            log_json_event(
+                conversation,
+                AgentLogEventType.TOOL_RESULT,
+                "tool_call_completed",
+                {
+                    "tool_name": tool_name,
+                    "result": result,
+                },
+            )
+
             append_tool_result(
                 conversation_messages,
                 tool_name,
                 result,
             )
 
-    return (
+    final_message = (
         "I'm sorry, but I couldn't complete your request right now. "
         "Please try again shortly."
     )
+
+    log_json_event(
+        conversation,
+        AgentLogEventType.SUPPORT,
+        "support_agent_max_rounds_reached",
+        {"max_rounds": MAX_SUPPORT_TOOL_ROUNDS},
+    )
+    log_agent_event(
+        conversation,
+        AgentLogEventType.FINAL,
+        final_message,
+    )
+    return final_message
 
 
 # ============================================================
 # MANAGER AGENT
 # ============================================================
 
-def run_manager_agent(case_summary, user, order):
-
-    # Retrieve verified order information directly from the database.
-    order_details = tools.get_order_details(
-        order_id=order.id,
-        user_id=user.id,
-    )
-
-    # Retrieve complete refund history directly from the database.
-    refund_history = tools.get_refund_history(
-        user_id=user.id,
-    )
-
-    # Risk assessment is performed only after manager escalation.
-    risk_assessment = run_risk_agent(
-        user=user,
-        case_summary=case_summary,
-    )
-
-    manager_messages = [
+def run_manager_agent(case_summary, user, order, conversation=None):
+    log_json_event(
+        conversation,
+        AgentLogEventType.MANAGER,
+        "manager_agent_started",
         {
-            "role": "system",
-            "content": MANAGER_SYSTEM_PROMPT,
+            "customer_id": user.id,
+            "order_id": order.id,
+            "case_summary": case_summary,
         },
-        {
-            "role": "user",
-            "content": f"""
-            AUTHENTICATED CUSTOMER ID:
-            {user.id}
-
-            CURRENT ORDER DETAILS:
-            {serialize_tool_result(order_details)}
-
-            COMPLETE REFUND HISTORY:
-            {serialize_tool_result(refund_history)}
-
-            CASE SUMMARY PROVIDED BY MAYA:
-            {case_summary}
-
-            RISK ANALYST REPORT:
-            {risk_assessment}
-
-            Review all available information.
-
-            Make a clear decision and provide specific instructions for Maya.
-
-            Remember:
-            - Do not ask the customer for internal information.
-            - Use the supplied database records as the source of truth.
-            - Do not assume missing information indicates fraud.
-            - Do not automatically deny a refund because of a risk score.
-            - If customer information is missing, tell Maya exactly what to ask.
-            - If internal information is unavailable, state that explicitly.
-            """,
-        },
-    ]
-
-    response = chat(
-        model=MODEL_NAME,
-        messages=manager_messages,
     )
 
-    manager_result = response.message.content or (
-        "Decision: REQUEST_INTERNAL_INVESTIGATION\n\n"
-        "The manager could not generate a decision. "
-        "Please arrange further review."
-    )
+    try:
+        log_json_event(
+            conversation,
+            AgentLogEventType.TOOL_CALL,
+            "manager_tool_call_started",
+            {
+                "agent": "Manager",
+                "tool_name": "get_order_details",
+                "arguments": {"order_id": order.id, "user_id": user.id},
+            },
+        )
+        order_details = tools.get_order_details(
+            order_id=order.id,
+            user_id=user.id,
+        )
+        log_json_event(
+            conversation,
+            AgentLogEventType.TOOL_RESULT,
+            "manager_tool_call_completed",
+            {
+                "tool_name": "get_order_details",
+                "result": order_details,
+            },
+        )
 
-    return manager_result
+        log_json_event(
+            conversation,
+            AgentLogEventType.TOOL_CALL,
+            "manager_tool_call_started",
+            {
+                "agent": "Manager",
+                "tool_name": "get_refund_history",
+                "arguments": {"user_id": user.id},
+            },
+        )
+        refund_history = tools.get_refund_history(
+            user_id=user.id,
+        )
+        log_json_event(
+            conversation,
+            AgentLogEventType.TOOL_RESULT,
+            "manager_tool_call_completed",
+            {
+                "tool_name": "get_refund_history",
+                "result": refund_history,
+            },
+        )
+
+        log_json_event(
+            conversation,
+            AgentLogEventType.MANAGER,
+            "manager_internal_data_loaded",
+            {
+                "order_details": order_details,
+                "refund_history": refund_history,
+            },
+        )
+
+        risk_assessment = run_risk_agent(
+            user=user,
+            case_summary=case_summary,
+            conversation=conversation,
+        )
+
+        manager_messages = [
+            {
+                "role": "system",
+                "content": MANAGER_SYSTEM_PROMPT,
+            },
+            {
+                "role": "user",
+                "content": f"""
+                AUTHENTICATED CUSTOMER ID:
+                {user.id}
+
+                CURRENT ORDER DETAILS:
+                {serialize_tool_result(order_details)}
+
+                COMPLETE REFUND HISTORY:
+                {serialize_tool_result(refund_history)}
+
+                CASE SUMMARY PROVIDED BY MAYA:
+                {case_summary}
+
+                RISK ANALYST REPORT:
+                {risk_assessment}
+
+                Review all available information.
+
+                Make a clear decision and provide specific instructions for Mira.
+
+                Remember:
+                - Do not ask the customer for internal information.
+                - Use the supplied database records as the source of truth.
+                - Do not assume missing information indicates fraud.
+                - Do not automatically deny a refund because of a risk score.
+                - If customer information is missing, tell Mira exactly what to ask.
+                - If internal information is unavailable, state that explicitly.
+                """,
+            },
+        ]
+
+        log_json_event(
+            conversation,
+            AgentLogEventType.MANAGER,
+            "manager_model_request",
+            {
+                "model": MODEL_NAME,
+                "messages": manager_messages,
+            },
+        )
+
+        response = chat(
+            model=MODEL_NAME,
+            messages=manager_messages,
+        )
+
+        manager_result = response.message.content or (
+            "Decision: REQUEST_INTERNAL_INVESTIGATION\n\n"
+            "The manager could not generate a decision. "
+            "Please arrange further review."
+        )
+
+        log_agent_event(
+            conversation,
+            AgentLogEventType.MANAGER,
+            manager_result,
+        )
+        log_json_event(
+            conversation,
+            AgentLogEventType.MANAGER,
+            "manager_agent_completed",
+            {"decision_report": manager_result},
+        )
+
+        return manager_result
+
+    except Exception as error:
+        log_json_event(
+            conversation,
+            AgentLogEventType.MANAGER,
+            "manager_agent_error",
+            {"error": str(error)},
+        )
+        logger.exception("Manager agent failed.")
+        raise
 
 
 # ============================================================
 # RISK AGENT
 # ============================================================
 
-def run_risk_agent(user, case_summary):
+def run_risk_agent(user, case_summary, conversation=None):
+    log_json_event(
+        conversation,
+        AgentLogEventType.RISK,
+        "risk_agent_started",
+        {
+            "customer_id": user.id,
+            "case_summary": case_summary,
+        },
+    )
 
     conversation_messages = [
         {
@@ -909,8 +1179,8 @@ def run_risk_agent(user, case_summary):
             Analyze this authenticated customer's risk profile using
             verified database information.
             """,
-                    },
-                ]
+        },
+    ]
 
     system_message = {
         "role": "system",
@@ -936,68 +1206,164 @@ def run_risk_agent(user, case_summary):
         """,
     }
 
-    for _ in range(MAX_RISK_TOOL_ROUNDS):
+    allowed_tools = {"get_customer_risk_profile"}
 
-        response = chat(
-            model=MODEL_NAME,
-            messages=[
-                system_message,
-                *conversation_messages,
-            ],
-            tools=RISK_TOOLS,
+    for round_number in range(1, MAX_RISK_TOOL_ROUNDS + 1):
+        log_json_event(
+            conversation,
+            AgentLogEventType.RISK,
+            "risk_model_request",
+            {
+                "round": round_number,
+                "model": MODEL_NAME,
+                "messages": [system_message, *conversation_messages],
+            },
         )
 
-        tool_calls = response.message.tool_calls
+        try:
+            response = chat(
+                model=MODEL_NAME,
+                messages=[
+                    system_message,
+                    *conversation_messages,
+                ],
+                tools=RISK_TOOLS,
+            )
+        except Exception as error:
+            log_json_event(
+                conversation,
+                AgentLogEventType.RISK,
+                "risk_model_error",
+                {
+                    "round": round_number,
+                    "error": str(error),
+                },
+            )
+            logger.exception("Risk model call failed.")
+            risk_report = (
+                "Risk Level: INSUFFICIENT DATA\n"
+                "The risk profile could not be retrieved or analyzed."
+            )
+            log_agent_event(
+                conversation,
+                AgentLogEventType.RISK,
+                risk_report,
+            )
+            return risk_report
+
+        assistant_message = response.message
+        tool_calls = assistant_message.tool_calls or []
+
+        log_json_event(
+            conversation,
+            AgentLogEventType.RISK,
+            "risk_model_response",
+            {
+                "round": round_number,
+                "content": assistant_message.content or "",
+                "tool_calls": [
+                    get_tool_call_data(tool_call)
+                    for tool_call in tool_calls
+                ],
+            },
+        )
 
         if not tool_calls:
-
-            return response.message.content or (
+            risk_report = assistant_message.content or (
                 "Risk Level: INSUFFICIENT DATA\n"
                 "The risk assessment could not be completed."
             )
 
-        conversation_messages.append(response.message)
+            log_agent_event(
+                conversation,
+                AgentLogEventType.RISK,
+                risk_report,
+            )
+            log_json_event(
+                conversation,
+                AgentLogEventType.RISK,
+                "risk_agent_completed",
+                {"report": risk_report},
+            )
+            return risk_report
 
-        allowed_tools = {
-            "get_customer_risk_profile",
-        }
+        conversation_messages.append(assistant_message)
 
         for tool_call in tool_calls:
-
             tool_name = tool_call.function.name
             tool_input = tool_call.function.arguments or {}
 
-            if tool_name not in allowed_tools:
+            log_json_event(
+                conversation,
+                AgentLogEventType.TOOL_CALL,
+                "risk_tool_call_started",
+                {
+                    "agent": "Risk",
+                    "tool_name": tool_name,
+                    "arguments": tool_input,
+                    "round": round_number,
+                },
+            )
 
+            if tool_name not in allowed_tools:
                 result = {
                     "success": False,
                     "error": f"Unknown tool: {tool_name}",
                 }
-
             else:
-
                 try:
-
                     result = execute_tool(
                         tool_name=tool_name,
                         tool_input=tool_input,
                         user=user,
+                        conversation=conversation,
                     )
-
                 except Exception as error:
-
                     result = {
                         "success": False,
                         "error": str(error),
                     }
-            
+                    log_json_event(
+                        conversation,
+                        AgentLogEventType.TOOL_RESULT,
+                        "risk_tool_execution_exception",
+                        {
+                            "tool_name": tool_name,
+                            "error": str(error),
+                        },
+                    )
+                    logger.exception("Risk tool execution failed: %s", tool_name)
+
+            log_json_event(
+                conversation,
+                AgentLogEventType.TOOL_RESULT,
+                "risk_tool_call_completed",
+                {
+                    "tool_name": tool_name,
+                    "result": result,
+                },
+            )
+
             append_tool_result(
                 conversation_messages,
                 tool_name,
                 result,
             )
-
-    return (
+    
+    risk_report = (
         "Risk Level: INSUFFICIENT DATA\n"
         "The risk assessment reached its execution limit."
     )
+
+    log_json_event(
+        conversation,
+        AgentLogEventType.RISK,
+        "risk_agent_max_rounds_reached",
+        {"max_rounds": MAX_RISK_TOOL_ROUNDS},
+    )
+    log_agent_event(
+        conversation,
+        AgentLogEventType.RISK,
+        risk_report,
+    )
+    return risk_report
