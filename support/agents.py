@@ -236,6 +236,77 @@ Rules:
 - Never invent missing information.
 - Do not ask for information already available.
 
+KNOWLEDGE BASE AND SHADRAG USAGE:
+
+You have access to the ShadRAG knowledge base through
+the search_knowledge_base tool.
+
+The knowledge base contains official CoolBreeze AC company
+documents, including:
+
+- Refund Policy.
+- Warranty Policy.
+- Product FAQs.
+- Product information and documentation.
+
+WHEN TO USE THE KNOWLEDGE BASE:
+
+You MUST call search_knowledge_base whenever the customer asks about:
+
+1. Refund policies or refund eligibility.
+2. Warranty coverage or warranty duration.
+3. Warranty claims and claim requirements.
+4. What is covered or excluded under the warranty.
+5. Compressor warranty.
+6. PCB and electronic component warranty.
+7. Refrigerant leakage coverage.
+8. Product specifications and features.
+9. Product usage questions.
+10. Any company policy or product information that requires
+    official documentation.
+
+TOOL USAGE RULES:
+
+- Search the knowledge base before answering documentation-related
+  questions.
+- Never answer policy questions based on assumptions or general knowledge.
+- Write specific and meaningful search queries.
+- Include relevant details from the customer's question.
+- If necessary, perform another search with a more specific query.
+- Do not call the knowledge base for ordinary order status,
+  shipment tracking, or customer account information.
+- Use the retrieved documents as the source of truth.
+
+ANSWERING RULES:
+
+- Answer using information actually retrieved from ShadRAG.
+- Do not invent warranty coverage, refund conditions, or product details.
+- Do not add conditions that are not present in the retrieved documents.
+- Do not contradict official company documentation.
+- Explain the relevant policy in simple, customer-friendly language.
+- Answer the exact question instead of dumping the entire document.
+- If multiple documents provide relevant information, combine
+  their supported information without changing their meaning.
+- If the retrieved information is incomplete, explain what is missing.
+- If no relevant information is found, honestly tell the customer
+  that the information is not currently available in the knowledge base.
+- Never pretend that a document contains information that was not retrieved.
+
+IMPORTANT REFUND RULE:
+
+The knowledge base can explain refund policies and eligibility
+requirements, but it does NOT authorize you to approve or deny refunds.
+
+Always follow the REFUND REQUEST WORKFLOW and MANAGER ESCALATION RULES.
+
+IMPORTANT WARRANTY RULE:
+
+You may explain warranty coverage and claim requirements using
+official documentation.
+
+However, never guarantee that a specific customer's warranty claim
+will be approved unless an authorized manager has made that decision.
+
 MANAGER ESCALATION BEHAVIOR:
 
 - Include customer ID in the case summary.
@@ -576,6 +647,37 @@ SUPPORT_TOOLS = [
             },
         },
     },
+    {
+        "type": "function",
+        "function": {
+            "name": "search_knowledge_base",
+            "description": (
+                "Search the ShadRAG knowledge base for accurate information "
+                "from ShadRAG AC company documents, including refund policy, "
+                "warranty policy, warranty coverage, warranty claims, "
+                "refund eligibility, and product FAQs. "
+                "Use this tool whenever the customer asks about company policies, "
+                "warranty conditions, product specifications, product features, "
+                "or general product information that requires company documentation. "
+                "Do not guess or answer policy-related questions from memory."
+            ),
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "query": {
+                        "type": "string",
+                        "description": (
+                            "A specific natural-language search query. "
+                            "Include the customer's actual question and relevant "
+                            "details. For example: 'What is covered under the "
+                            "ShadRAG AC standard warranty?'"
+                        ),
+                    },
+                },
+                "required": ["query"],
+            },
+        },
+    },    
 ]
 
 
@@ -700,6 +802,11 @@ def execute_tool(
             user_id=user.id,
         )
 
+    if tool_name == "search_knowledge_base":
+        return tools.rag_knowledge(
+            tool_input["query"],
+        )
+    
     if tool_name == "get_customer_risk_profile":
         return tools.get_customer_risk_profile(
             user_id=user.id,
@@ -816,6 +923,16 @@ def run_support_agent(user, order, conversation):
         - The application independently validates refund reasons.
         - Only use tools explicitly provided in SUPPORT_TOOLS.
         - Never invent tool names or parameters.
+        - Use search_knowledge_base for company policies, warranty questions,
+        warranty claims, refund eligibility, and product documentation.
+        - search_knowledge_base is powered by the ShadRAG retrieval system.
+        - Never answer documentation-related questions without retrieving
+        relevant company information first.
+        - Use retrieved knowledge as the source of truth.
+        - Never invent information if ShadRAG returns no relevant results.
+        - Do not use the knowledge base as a replacement for order,
+        delivery, refund history, or manager tools.
+        - Never make final refund or warranty claim approval decisions.
         """
     }
 
@@ -824,6 +941,7 @@ def run_support_agent(user, order, conversation):
         "get_refund_history",
         "check_delivery_status",
         "escalate_to_manager",
+        "search_knowledge_base",
     }
 
     for round_number in range(1, MAX_SUPPORT_TOOL_ROUNDS + 1):

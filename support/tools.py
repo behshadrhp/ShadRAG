@@ -9,6 +9,8 @@ from orders.models import (
     RefoundRequestStatusType,
 )
 
+from support.rag import search_knowledge_base
+
 
 def get_order_details(order_id, user_id):
     """
@@ -181,3 +183,9 @@ def get_customer_risk_profile(user_id):
             "Denied requests must not be interpreted as successful refunds."
         ),
     }
+
+
+# wrapper function
+def rag_knowledge(query):
+    result = search_knowledge_base(query)
+    return {"result": result}
