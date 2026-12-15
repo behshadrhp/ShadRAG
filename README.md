@@ -3,11 +3,7 @@
 <!-- PROJECT DEMO VIDEO -->
 ## Project Demo
 
-<video src="docs/assets/shadrag_demo.mp4" controls width="100%"></video>
-
-> Replace `VIDEO_URL_PLACEHOLDER` with the final hosted demo URL and add `docs/assets/demo-thumbnail.png` before publishing. A local development recording is also available at `docs/assets/shadrag_demo.mp4`.
-
-<video src="docs/assets/shadrag_demo.mp4" controls width="100%"></video>
+[Watch ShadRAG Demo](https://github.com/behshadrhp/ShadRAG/blob/main/docs/assets/shadrag_demo.mp4)
 
 <!-- PROJECT DESCRIPTION -->
 
